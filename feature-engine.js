@@ -49,8 +49,8 @@
     const skin = typeof getSkin === 'function' ? getSkin() : {};
     const style = String(skin?.style || '');
     const colors = [...new Set(style.match(/#[0-9a-f]{6}/gi) || [])].slice(0, 4);
-    const c1 = hex($('skinColor1')?.value, colors[0] || '#8e7dff');
-    const c2 = hex($('skinColor2')?.value, colors[1] || '#ffffff');
+    const c1 = hex(colors[0], hex($('accent')?.value, '#8e7dff'));
+    const c2 = hex(colors[1], '#ffffff');
     const rarity = $('rarity')?.value || skin?.rarity || 'Rare';
     const r = rarityMap[rarity] || { score: 20, color: '#9aa5b1', label: 'NONE' };
     let h = 0, s = 0, l = 0;
@@ -74,15 +74,6 @@
       return top.length?top:null;
     } catch { return null; }
   }
-  F.autoSkinColor = async () => {
-    const img = $('heroArt'); const style = getComputedStyle(img).backgroundImage; const match = style.match(/url\(["']?(.*?)["']?\)/i);
-    const colors = await extractColors(match?.[1]); const dna = skinDNA(); const picked = colors || dna.colors;
-    if (picked?.[0] && $('skinColor1')) $('skinColor1').value = picked[0];
-    if (picked?.[1] && $('skinColor2')) $('skinColor2').value = picked[1];
-    if (typeof render === 'function') render();
-    return picked;
-  };
-
   F.autoAccent = async () => {
     const img = $('heroArt');
     const style = getComputedStyle(img).backgroundImage;
@@ -117,7 +108,7 @@
     if(typeof syncLayerControls==='function')syncLayerControls(); if(typeof render==='function')render();
   };
 
-  F.makeConfig=(includeMedia=false)=>({version:4,identity:{ign:safeText($('ign')?.value,40),pid:safeText($('pid')?.value,20),server:safeText($('server')?.value,20),bio:safeText($('bio')?.value,120),title:safeText($('title')?.value,80),rank:safeText($('rank')?.value,40),gender:safeText($('gender')?.value,20),region:safeText($('region')?.value,8),rankPoints:clamp(Number($('rankPoints')?.value||0),0,999999)},selections:JSON.parse(JSON.stringify(state.selections)),visual:{skinColor1:$('skinColor1')?.value,skinColor2:$('skinColor2')?.value,rarityColor:$('rarityColor')?.value,backgroundColor1:$('backgroundColor1')?.value,backgroundColor2:$('backgroundColor2')?.value,backgroundColor3:$('backgroundColor3')?.value,frameMode:$('frameMode')?.value,frameColor1:$('frameColor1')?.value,frameColor2:$('frameColor2')?.value,accent:$('accent')?.value,transparentExport:!!$('transparentExport')?.checked,fontMode:$('fontMode')?.value,fontScale:$('fontScale')?.value,holo:onHolo(),holoStrength:$('holoStrength')?.value,fxIntensity:$('fxIntensity')?.value},stats:getStats(),layers:JSON.parse(JSON.stringify(state.layers)),activeLayer:state.activeLayer,customBackground:!!state.customBackground,customFrame:!!state.customFrame,avatarDataUrl:includeMedia&&state.avatarDataUrl?.length<1500000?state.avatarDataUrl:'',artworkDataUrl:includeMedia&&state.artworkDataUrl?.length<1500000?state.artworkDataUrl:'',engine:{skinDNA:F.skinDNA(),holoStrength:$('holoStrength')?.value}});
+  F.makeConfig=(includeMedia=false)=>({version:4,identity:{ign:safeText($('ign')?.value,40),pid:safeText($('pid')?.value,20),server:safeText($('server')?.value,20),bio:safeText($('bio')?.value,120),title:safeText($('title')?.value,80),rank:safeText($('rank')?.value,40),gender:safeText($('gender')?.value,20),region:safeText($('region')?.value,8),rankPoints:clamp(Number($('rankPoints')?.value||0),0,999999)},selections:JSON.parse(JSON.stringify(state.selections)),visual:{rarityColor:$('rarityColor')?.value,backgroundColor1:$('backgroundColor1')?.value,backgroundColor2:$('backgroundColor2')?.value,backgroundColor3:$('backgroundColor3')?.value,frameMode:$('frameMode')?.value,frameColor1:$('frameColor1')?.value,frameColor2:$('frameColor2')?.value,accent:$('accent')?.value,transparentExport:!!$('transparentExport')?.checked,fontMode:$('fontMode')?.value,fontScale:$('fontScale')?.value,holo:onHolo(),holoStrength:$('holoStrength')?.value,fxIntensity:$('fxIntensity')?.value},stats:getStats(),layers:JSON.parse(JSON.stringify(state.layers)),activeLayer:state.activeLayer,customBackground:!!state.customBackground,customFrame:!!state.customFrame,avatarDataUrl:includeMedia&&state.avatarDataUrl?.length<1500000?state.avatarDataUrl:'',artworkDataUrl:includeMedia&&state.artworkDataUrl?.length<1500000?state.artworkDataUrl:'',engine:{skinDNA:F.skinDNA(),holoStrength:$('holoStrength')?.value}});
   function onHolo(){const c=$('card');return c?.classList.contains('holo-on')?'on':'off';}
   F.applyConfig=(p)=>{
     if(!p||typeof p!=='object')throw new Error('Config tidak valid'); const i=p.identity||{};
@@ -138,9 +129,9 @@
 
   function download(name, blobOrData){const a=document.createElement('a');a.download=name;a.href=typeof blobOrData==='string'?blobOrData:URL.createObjectURL(blobOrData);document.body.appendChild(a);a.click();a.remove();if(typeof blobOrData!=='string')setTimeout(()=>URL.revokeObjectURL(a.href),1500);}
 
-  F.exportUltra=async()=>runExport(['pngUltraBtn','webpBtn','webmBtn','gifBtn','exportBtn'], async()=>{const url=await elementToPng($('card'),state.selections.mode,2);download(`mlbb-flex-${state.selections.mode}-ultra.png`,url);});
-  F.exportWebP=async()=>runExport(['pngUltraBtn','webpBtn','webmBtn','gifBtn','exportBtn'], async()=>{const png=await elementToPng($('card'),state.selections.mode,1);const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=png;});const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);download(`mlbb-flex-${state.selections.mode}.webp`,c.toDataURL('image/webp',.92));});
+  F.exportWebP=async()=>runExport(EXPORT_BUTTONS, async()=>{const png=await elementToPng($('card'),state.selections.mode,1);const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=png;});const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);download(`mlbb-flex-${state.selections.mode}.webp`,c.toDataURL('image/webp',.92));});
 
+  const EXPORT_BUTTONS = ['exportBtn','exportScale','webpBtn','webmBtn','gifBtn'];
   let exportBusy = false;
   async function runExport(buttonIds, task) {
     if (exportBusy) throw new Error('Export sedang diproses. Tunggu sampai selesai.');
@@ -154,6 +145,7 @@
       exportBusy = false;
     }
   }
+  F.runExport = (task) => runExport(EXPORT_BUTTONS, task);
   function animationParams() {
     const seconds = clamp(Number($('animDuration')?.value ?? 3) || 3, 1, 8);
     const fps = clamp(Number($('animFps')?.value ?? 12) || 12, 6, 30);
@@ -219,7 +211,7 @@
   }
 
   async function exportAnimatedWebM() {
-    return runExport(['pngUltraBtn','webpBtn','webmBtn','gifBtn','exportBtn'], async () => {
+    return runExport(EXPORT_BUTTONS, async () => {
       if (!window.MediaRecorder) throw new Error('MediaRecorder tidak tersedia di browser ini.');
       const { seconds, fps } = animationParams();
       try {
@@ -284,7 +276,7 @@
     return pal;
   }
   function encodeGif(frames,w,h,delay){const pal=makePalette(frames);const lut=new Uint8Array(32768);for(let r=0;r<32;r++)for(let g=0;g<32;g++)for(let b=0;b<32;b++){let best=0,bd=1e9,rr=r*8+4,gg=g*8+4,bb=b*8+4;for(let j=0;j<255;j++){const dr=rr-pal[j*3],dg=gg-pal[j*3+1],db=bb-pal[j*3+2],d=dr*dr+dg*dg+db*db;if(d<bd){bd=d;best=j;}}lut[(r<<10)|(g<<5)|b]=best;}const idx=frames.map(pix=>{const a=new Uint8Array(pix.length/4);for(let i=0,j=0;i<pix.length;i+=4,j++){a[j]=lut[((pix[i]>>3)<<10)|((pix[i+1]>>3)<<5)|(pix[i+2]>>3)];}return a;});const bytes=[];const push=(...xs)=>bytes.push(...xs);const str=s=>[...s].forEach(c=>push(c.charCodeAt(0)));str('GIF89a');push(w&255,w>>8,h&255,h>>8,0xF7,0,0);for(let i=0;i<256;i++)push(pal[i*3]||0,pal[i*3+1]||0,pal[i*3+2]||0);push(0x21,0xFF,11);str('NETSCAPE2.0');push(3,1,0,0,0);for(let f=0;f<idx.length;f++){push(0x21,0xF9,4,0,delay&255,(delay>>8)&255,0,0);push(0x2C,0,0,0,0,w&255,w>>8,h&255,h>>8,0);const data=gifLzw(idx[f]);push(8);for(let i=0;i<data.length;i+=255){const n=Math.min(255,data.length-i);push(n,...data.slice(i,i+n));}push(0);}push(0x3B);return new Blob([new Uint8Array(bytes)],{type:'image/gif'});}
-  F.exportAnimatedGIF=async()=>runExport(['pngUltraBtn','webpBtn','webmBtn','gifBtn','exportBtn'], async()=>{
+  F.exportAnimatedGIF=async()=>runExport(EXPORT_BUTTONS, async()=>{
     const { seconds, fps } = animationParams();
     try {
       const { frames, w, h, total } = await captureLoop({ seconds, fps: Math.min(fps, 15), width: 360, maxFrames: 96, label: 'GIF' });
@@ -321,20 +313,18 @@
 
   function bind() {
     if(!$('engine'))return;
-    $('autoColorBtn')?.addEventListener('click',async()=>{try{await F.autoSkinColor();}catch(e){console.warn(e);}});
-    $('pngUltraBtn')?.addEventListener('click',async()=>{try{await F.exportUltra();}catch(e){alert(`PNG Ultra gagal: ${e.message}`);}});
     $('webpBtn')?.addEventListener('click',async()=>{try{await F.exportWebP();}catch(e){alert(`WebP gagal: ${e.message}`);}});
     $('smartLayoutBtn')?.addEventListener('click',F.smartLayout);
     $('holoBtn')?.addEventListener('click',()=>{const c=$('card');const on=!c.classList.contains('holo-on');c.classList.toggle('holo-on',on);c.classList.toggle('holo-strong',on&&$('holoStrength')?.value==='strong');$('holoBtn').textContent=on?'✨ Holographic ON':'✨ Holographic OFF';persistEngineSettings();});
     $('holoStrength')?.addEventListener('change',()=>{const c=$('card');c.classList.toggle('holo-strong',c.classList.contains('holo-on')&&$('holoStrength').value==='strong');persistEngineSettings();});
     $('fontMode')?.addEventListener('change',()=>{$('card').classList.remove('font-modern','font-mono');if($('fontMode').value==='modern')$('card').classList.add('font-modern');if($('fontMode').value==='mono')$('card').classList.add('font-mono');persistEngineSettings();});
-    $('fontScale')?.addEventListener('input',()=>{$('card').style.setProperty('--font-scale',String(Number($('fontScale').value)/100));$('card').classList.add('font-scale');persistEngineSettings();});$('transparentExport')?.addEventListener('change',persistEngineSettings);$('autoAccentBtn')?.addEventListener('click',F.autoAccent);$('webmBtn')?.addEventListener('click',async()=>{try{await F.exportAnimatedWebM();}catch(e){alert(`WebM gagal: ${e.message}`);}});$('gifBtn')?.addEventListener('click',async()=>{try{await F.exportAnimatedGIF();}catch(e){alert(`GIF gagal: ${e.message}`);}});$('shareBtn')?.addEventListener('click',async()=>{try{const u=await F.share();navigator.clipboard?.writeText(u);$('shareStatus').textContent='Share link copied.';}catch(e){$('shareStatus').textContent=e.message;}});$('qrBtn')?.addEventListener('click',()=>{const u=`${location.origin}${location.pathname}#flex=${btoa(unescape(encodeURIComponent(JSON.stringify(F.makeConfig()))))}`;const q=$('qrImage');if(!q)return;if(!window.confirm('Generate QR via QuickChart? Seluruh profile config di dalam share link akan dikirim ke layanan pihak ketiga tersebut.')){ $('qrStatus').textContent='QR dibatalkan — profile tetap lokal.'; return; }q.src=`https://quickchart.io/qr?size=320&text=${encodeURIComponent(u)}`;q.classList.remove('hidden');$('qrStatus').textContent='QR siap. QuickChart menerima share URL profile untuk membuat gambar QR.';});
+    $('fontScale')?.addEventListener('input',()=>{$('card').style.setProperty('--font-scale',String(Number($('fontScale').value)/100));$('card').classList.add('font-scale');persistEngineSettings();});$('transparentExport')?.addEventListener('change',persistEngineSettings);$('autoAccentBtn')?.addEventListener('click',F.autoAccent);$('webmBtn')?.addEventListener('click',async()=>{try{await F.exportAnimatedWebM();}catch(e){alert(`WebM gagal: ${e.message}`);}});$('gifBtn')?.addEventListener('click',async()=>{try{await F.exportAnimatedGIF();}catch(e){alert(`GIF gagal: ${e.message}`);}});$('shareBtn')?.addEventListener('click',async()=>{try{const u=await F.share();navigator.clipboard?.writeText(u);$('shareStatus').textContent='Share link copied.';}catch(e){$('shareStatus').textContent=e.message;}});
     $('savePresetBtn')?.addEventListener('click',()=>{const name=prompt('Nama preset?','My Flex Preset');if(!name)return;const arr=savedPresets();arr.unshift({id:crypto.randomUUID?.()||String(Date.now()),name:safeText(name,40),config:F.makeConfig(true),createdAt:new Date().toISOString()});const result=savePresets(arr);paintMarketplace();$('presetStatus').textContent=result.media?'Preset tersimpan lokal + media.':'Preset tersimpan, tapi media dilepas karena batas storage browser.';});
     $('exportPresetBtn')?.addEventListener('click',()=>download('mlbb-flex-preset.json',new Blob([JSON.stringify(F.makeConfig(true),null,2)],{type:'application/json'})));
     $('importPresetInput')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{F.applyConfig(JSON.parse(await f.text()));$('presetStatus').textContent='Preset imported.';}catch(err){$('presetStatus').textContent=`Import gagal: ${err.message}`;}e.target.value='';});
     document.querySelectorAll('[data-market-preset]').forEach(b=>b.addEventListener('click',()=>{const p=savedPresets().find(x=>x.id===b.dataset.marketPreset);if(p)F.applyConfig(p.config);}));
     $('clearPresetsBtn')?.addEventListener('click',()=>{savePresets([]);paintMarketplace();$('presetStatus').textContent='Preset lokal dibersihkan.';});
-    ['rarity','skinColor1','skinColor2','rank','wr','matches','mvp','savage','legendary','emblemLevel'].forEach(id=>$(id)?.addEventListener('input',()=>{applyRarityVisuals();rankAura();}));
+    ['rarity','accent','rank','wr','matches','mvp','savage','legendary','emblemLevel'].forEach(id=>$(id)?.addEventListener('input',()=>{applyRarityVisuals();rankAura();}));
     window.addEventListener('mlbb:render',()=>{applyRarityVisuals();rankAura();persistEngineSettings();});
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
     setTimeout(()=>{applyRarityVisuals();rankAura();applyShareHash();},0);

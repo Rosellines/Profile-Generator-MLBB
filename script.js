@@ -375,14 +375,14 @@ async function fetchLocalSkinCatalog() {
 function cacheRefs() {
   [
     "ign", "pid", "server", "bio", "title", "rank", "gender", "region", "rankPoints", "photo", "artwork", "role", "hero", "skin", "rarity", "backgrounds",
-    "frames", "avatarBorder", "emblems", "badges", "skinColor1", "skinColor2", "rarityColor", "backgroundColor1", "backgroundColor2", "backgroundColor3",
+    "frames", "avatarBorder", "emblems", "badges", "rarityColor", "backgroundColor1", "backgroundColor2", "backgroundColor3",
     "frameMode", "frameColor1", "frameColor2", "backgroundMode", "activeLayer", "layerScale", "layerRotate", "accent", "mode",
     "wr", "matches", "mvp", "savage", "legendary", "emblemLevel", "resetLayout", "presetBtn", "randomBtn",
     "copyBtn", "exportBtn", "closeModal", "modal", "cropModal", "cropTitle", "cropViewport", "cropImage", "cropZoom", "cropX", "cropY", "cropCancel", "cropApply", "card", "backgroundLayer", "heroArt", "avatarImg",
     "frameOut", "badgeOut", "ignOut", "pidOut", "serverOut", "bioOut", "titleOut", "rankOut", "heroOut",
     "skinOut", "rarityOut", "emblemOut", "rankIconOut", "rankPointsOut", "artworkRankIconOut", "artworkRankPointsOut", "globalHeroOut", "genderOut", "regionOut", "wrOut", "matchesOut", "mvpOut", "savageOut", "legendaryOut",
     "emblemLevelOut", "modeOut", "dragHint", "heroLayer", "regionFlagOut", "avatarLayer", "apiBadge", "apiStatusText",
-    "apiSourceText", "refreshApiBtn", "fxIntensity", "fxIntensityOut"
+    "apiSourceText", "refreshApiBtn", "fxIntensity", "fxIntensityOut", "exportScale"
   ].forEach((id) => {
     refs[id] = $(id);
   });
@@ -794,6 +794,8 @@ function fitHeroTitleToCard() {
   }
 
   el.style.fontSize = `${Math.max(20, Math.min(68, best))}px`;
+  // The Global Ranking panel is anchored above the hero title block, so tell CSS how tall it is now.
+  refs.card.style.setProperty("--hero-copy-h", `${box.offsetHeight}px`);
 }
 
 function renderBioLine(value) {
@@ -836,7 +838,7 @@ function render() {
   const frame = getItem("frames", state.selections.frameId);
   const hero = getHero();
   const skin = getSkin();
-  const skinStyle = `radial-gradient(circle at 58% 42%,${refs.skinColor1.value},transparent 34%),linear-gradient(125deg,transparent 18%,${refs.skinColor2.value}66 43%,transparent 56%)`;
+  const skinStyle = `radial-gradient(circle at 58% 42%,${refs.accent.value},transparent 34%),linear-gradient(125deg,transparent 18%,#ffffff66 43%,transparent 56%)`;
   const customBackground = `radial-gradient(circle at 72% 18%,${refs.backgroundColor3.value}88,transparent 20%),linear-gradient(145deg,${refs.backgroundColor1.value} 0%,${refs.backgroundColor2.value} 54%,${refs.backgroundColor3.value} 100%)`;
   const presetFrameFill = frame.style || frame.color;
   const presetFrameSecondary = frame.altColor || frame.color;
@@ -1166,7 +1168,7 @@ function wireEvents() {
       render();
     });
   }
-  ["skinColor1", "skinColor2", "rarityColor"].forEach((id) => refs[id].addEventListener("input", render));
+  refs.rarityColor.addEventListener("input", render);
   if (refs.fxIntensity) refs.fxIntensity.addEventListener("input", render);
   ["backgroundColor1", "backgroundColor2", "backgroundColor3"].forEach((id) => {
     refs[id].addEventListener("input", () => {
@@ -1292,13 +1294,19 @@ function wireEvents() {
 }
 
 function enableCardHover() {
+  const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  const reduceMotion = () => Boolean(motionQuery && motionQuery.matches);
   const reset = () => {
     refs.card.classList.remove("is-hovering");
     refs.card.style.setProperty("--tilt-x", "0deg");
     refs.card.style.setProperty("--tilt-y", "0deg");
+    refs.card.style.removeProperty("--cursor-x");
+    refs.card.style.removeProperty("--cursor-y");
   };
 
   refs.card.addEventListener("pointermove", (event) => {
+    // Reduced motion: no live 3D tilt / pointer-follow light, the card stays flat.
+    if (reduceMotion()) return;
     const box = refs.card.getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
     const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
@@ -1310,6 +1318,12 @@ function enableCardHover() {
     refs.card.style.setProperty("--tilt-y", `${(x - 0.5) * maxTilt * 2}deg`);
   });
   refs.card.addEventListener("pointerleave", reset);
+  // If the user turns reduced motion on while the page is open, drop any tilt in progress.
+  if (motionQuery) {
+    const onChange = () => { if (reduceMotion()) reset(); };
+    if (motionQuery.addEventListener) motionQuery.addEventListener("change", onChange);
+    else if (motionQuery.addListener) motionQuery.addListener(onChange);
+  }
 }
 
 function applyPreset(name) {
@@ -1476,21 +1490,28 @@ async function copyConfig() {
 }
 
 async function exportPNG() {
-  refs.exportBtn.disabled = true;
-  refs.exportBtn.textContent = "Exporting...";
-  try {
-    const dataUrl = await elementToPng(refs.card, state.selections.mode);
+  const scale = Number(refs.exportScale?.value) === 2 ? 2 : 1;
+  const mode = state.selections.mode;
+  const task = async () => {
+    const dataUrl = await elementToPng(refs.card, mode, scale);
     const link = document.createElement("a");
     link.href = dataUrl;
-    link.download = `mlbb-flex-${state.selections.mode}.png`;
+    link.download = `mlbb-flex-${mode}${scale > 1 ? `@${scale}x` : ""}.png`;
     document.body.appendChild(link);
     link.click();
     link.remove();
+  };
+  const engine = window.MLBBFlexEngine;
+  const label = refs.exportBtn.textContent;
+  refs.exportBtn.textContent = "Exporting...";
+  try {
+    // Shares the busy guard with WebP/GIF/WebM so exports can't overlap.
+    if (engine && engine.runExport) await engine.runExport(task);
+    else await task();
   } catch (error) {
     window.alert(`Export gagal: ${error.message}`);
   } finally {
-    refs.exportBtn.disabled = false;
-    refs.exportBtn.textContent = "Export PNG";
+    refs.exportBtn.textContent = label === "Exporting..." ? "Export PNG" : label;
   }
 }
 
@@ -1634,8 +1655,8 @@ async function elementToPng(element, mode, multiplier = 1) {
     exportedGlobalHero.style.whiteSpace = "nowrap";
     exportedGlobalHero.style.overflow = "visible";
     exportedGlobalHero.style.fontSize = "17px";
-    // Give the No. 1 hero line the same breathing room as the live preview.
-    exportedGlobalHero.style.marginTop = "10px";
+    // Same spacing as the live preview (6px from the Global Ranking label).
+    exportedGlobalHero.style.marginTop = "6px";
   }
 
   const exportedHeroLine = clone.querySelector(".hero-copy-line");

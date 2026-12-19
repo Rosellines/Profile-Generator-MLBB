@@ -105,10 +105,6 @@ input:disabled{opacity:.7}
 .effect-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .effect-row button{padding:10px 8px}
 
-.hint-box{
-  margin-top:20px;padding:14px 15px;border:1px dashed rgba(189,209,247,.3);border-radius:16px;color:var(--muted);
-  line-height:1.6;font-size:13px;background:rgba(255,255,255,.025)
-}
 .api-panel{
   margin-top:16px;padding:16px;border:1px solid rgba(255,255,255,.08);border-radius:18px;
   background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02))
@@ -842,7 +838,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .file-button{position:relative;overflow:hidden;text-align:center;padding:11px 15px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);cursor:pointer}
 .file-button input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .marketplace-list{display:grid;gap:8px;margin:10px 0}.market-item{display:flex;gap:8px}.market-item .ghost:first-child{flex:1;text-align:left}.market-empty{padding:12px;border:1px dashed rgba(255,255,255,.14);border-radius:14px;color:var(--muted);font-size:11px}
-.qr-image{display:block;width:180px;height:180px;object-fit:contain;background:#fff;padding:8px;border-radius:12px;margin:10px auto}.hidden{display:none!important}
+.hidden{display:none!important}
 .holo-overlay{position:absolute;inset:-20%;z-index:6;pointer-events:none;opacity:.0;mix-blend-mode:screen;background:conic-gradient(from 90deg at 50% 50%,#ff5ec4,#ffd36b,#73f5ff,#8b7dff,#ff5ec4);filter:saturate(1.2) blur(8px);transform:translateX(var(--anim-shift,0px)) rotate(8deg);transition:opacity .2s}
 .profile-card.holo-on .holo-overlay{opacity:calc(.16 * var(--fx,1));animation:holoSpin 9s linear infinite}
 @keyframes holoSpin{from{transform:rotate(8deg)}to{transform:rotate(368deg)}}
@@ -948,3 +944,33 @@ button[aria-busy="true"]::after{
   .stage{position:sticky;top:0;height:100vh;align-self:start}
   .stage-scroll{place-items:start center;align-content:start}
 }
+
+
+/* Export: one button + scale picker */
+.export-group{display:flex;gap:8px;align-items:stretch}
+.export-group select{width:auto;min-width:84px}
+
+/* Advanced options (collapsed by default) */
+details.advanced{margin-top:12px;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:0 14px;background:rgba(255,255,255,.025)}
+details.advanced > summary{cursor:pointer;padding:11px 0;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);list-style:none}
+details.advanced > summary::-webkit-details-marker{display:none}
+details.advanced > summary::before{content:"▸";display:inline-block;margin-right:8px;transition:transform .15s ease}
+details.advanced[open] > summary::before{transform:rotate(90deg)}
+details.advanced[open]{padding-bottom:14px}
+@media (prefers-reduced-motion:reduce){details.advanced > summary::before{transition:none}}
+
+/* Global Ranking panel sits directly above the "MAIN HERO" block (was a fixed top:39% that
+   collided with it). --hero-copy-h is measured in JS; the fallback is the story-ratio height. */
+.artwork-rank-panel{
+  top:auto;
+  bottom:calc(22% + var(--hero-copy-h,106px) + 24px);
+}
+/* Shorter ratios have less free height between the identity block and the hero title,
+   so the rank artwork shrinks to keep the whole Global Ranking panel inside that gap. */
+@media (min-width:641px){
+  .ratio-feed .artwork-rank-icon{width:104px;height:108px}
+  .ratio-card .artwork-rank-icon{width:136px;height:141px}
+}
+.export-group button,.export-group select{white-space:nowrap}
+.export-group select{min-width:76px}
+#smartLayoutBtn,#webmBtn{margin-top:10px}

@@ -24,7 +24,13 @@
         <button id="randomBtn" class="ghost">Randomize</button>
         <button id="copyBtn" class="ghost">Copy Config</button>
         <button id="htmlBtn" class="ghost" title="Buat kode HTML standalone dengan efek yang sama seperti preview">Generate HTML</button>
-        <button id="exportBtn" class="primary">Export PNG</button>
+        <div class="export-group">
+          <select id="exportScale" aria-label="Skala export PNG">
+            <option value="1">1×</option>
+            <option value="2">2× Ultra</option>
+          </select>
+          <button id="exportBtn" class="primary">Export PNG</button>
+        </div>
       </div>
     </header>
 
@@ -127,20 +133,11 @@
             </div>
           </div>
 
-          <div class="three-col">
-            <div>
-              <label for="skinColor1">Skin Color 1</label>
-              <input id="skinColor1" type="color" value="#9e89ff">
-            </div>
-            <div>
-              <label for="skinColor2">Skin Color 2</label>
-              <input id="skinColor2" type="color" value="#ffffff">
-            </div>
-            <div>
-              <label for="rarityColor">Rarity Color</label>
-              <input id="rarityColor" type="color" value="#f3c969">
-            </div>
-          </div>
+          <details class="advanced">
+            <summary>Advanced</summary>
+            <label for="rarityColor">Rarity Color <small class="label-note">otomatis mengikuti tier</small></label>
+            <input id="rarityColor" type="color" value="#f3c969">
+          </details>
 
           <label for="backgroundMode">Background Source</label>
           <select id="backgroundMode">
@@ -262,17 +259,17 @@
             <div class="engine-card"><small>SKIN DNA</small><b id="skinDnaOut">---</b></div>
           </div>
           <p id="skinTraitsOut" class="engine-traits">—</p>
-          <div class="two-col"><button id="autoColorBtn" class="ghost">🎨 Auto Skin Color</button><button id="autoAccentBtn" class="ghost">🧬 Dynamic Accent</button></div>
+          <button id="autoAccentBtn" class="full ghost" title="Ambil warna aksen dari artwork hero">🧬 Dynamic Accent</button>
           <button id="smartLayoutBtn" class="full ghost">🧠 Smart Layout</button>
           <div class="two-col"><select id="fontMode"><option value="serif">Luxury Serif</option><option value="modern">Modern Sans</option><option value="mono">Tech Mono</option></select><input id="fontScale" type="range" min="80" max="125" value="100" aria-label="Font scale"></div>
           <label class="toggle-inline"><input id="transparentExport" type="checkbox"> Transparent PNG</label>
           <label>Animated Export <small class="label-note">efek asli, loop mulus</small></label>
-          <div class="two-col"><button id="pngUltraBtn" class="primary">PNG Ultra 2×</button><button id="webpBtn" class="ghost">Export WebP</button></div>
-          <div class="two-col"><button id="gifBtn" class="ghost">Export GIF</button><button id="webmBtn" class="ghost">Export WebM</button></div>
+          <div class="two-col"><button id="webpBtn" class="ghost">Export WebP</button><button id="gifBtn" class="ghost">Export GIF</button></div>
+          <button id="webmBtn" class="full ghost">Export WebM</button>
           <div class="two-col"><label class="mini-field">Durasi (detik)<input id="animDuration" type="number" min="1" max="8" value="3"></label><label class="mini-field">FPS<input id="animFps" type="number" min="6" max="30" value="12"></label></div>
           <label>Share Profile</label>
-          <div class="two-col"><button id="shareBtn" class="ghost">Copy Share Link</button><button id="qrBtn" class="ghost">Generate QR</button></div>
-          <p id="animStatus" class="engine-status" role="status" aria-live="polite"></p><p id="shareStatus" class="engine-status">Share link belum dibuat.</p><p id="qrStatus" class="engine-status"></p><img id="qrImage" class="qr-image hidden" alt="Profile QR">
+          <button id="shareBtn" class="full ghost">Copy Share Link</button>
+          <p id="animStatus" class="engine-status" role="status" aria-live="polite"></p><p id="shareStatus" class="engine-status">Share link belum dibuat.</p>
           <label>Preset Marketplace</label>
           <div class="two-col"><button id="savePresetBtn" class="ghost">Save Preset</button><button id="exportPresetBtn" class="ghost">Export JSON</button></div>
           <label class="file-button">Import Preset JSON<input id="importPresetInput" type="file" accept="application/json,.json"></label>
@@ -281,11 +278,6 @@
         </section>
 
         <section id="stats" class="tabpage">
-          <div class="section-title">
-            <span>Fake It Tastefully</span>
-            <small>Stats bebas untuk kebutuhan visual flexing.</small>
-          </div>
-
           <div class="two-col">
             <div>
               <label for="wr">Win Rate</label>
@@ -319,11 +311,6 @@
             </div>
           </div>
         </section>
-
-        <div class="hint-box">
-          Engine ini asset-agnostic. Hero/skin resmi tidak dibundel.
-          Tambahkan artwork yang kamu punya izin pakai lewat <code>manifest.json</code> atau folder <code>assets/</code>.
-        </div>
 
         <div class="api-panel">
           <div class="section-title">

@@ -49,7 +49,22 @@ No package dependencies were added.
 - Sidebar tabs: 5 tabs no longer clip "Engine". Preview is sticky on desktop so it stays visible while scrolling long panels.
 - Service worker cache bumped to v4-3.
 
+# v4.2.1 - UI cleanup + two fixes
+
+**Removed / merged**
+- One export button: `Export PNG` in the top bar now has a scale picker (1x / 2x Ultra). The separate "PNG Ultra 2x" button is gone. Output names: `mlbb-flex-story.png` and `mlbb-flex-story@2x.png`. All exports (PNG/WebP/GIF/WebM) share one busy guard.
+- Rarity Color picker moved behind a collapsed **Advanced** section. It still auto-follows the chosen tier.
+- Skin Color 1/2 and the "Auto Skin Color" button removed. One mechanism remains: **Accent** (+ "Dynamic Accent", which reads it from the artwork). The hero tint now uses the accent colour. Skin DNA reads colours from the skin's own style instead of the old pickers. Old presets/share links that contain `skinColor1/2` still load (the keys are ignored).
+- "Generate QR" removed (it sent the whole profile config to quickchart.io). `quickchart.io` also dropped from the CSP in `vercel.json` and `server.mjs`. "Copy Share Link" stays; it is local only (data lives in the URL hash).
+- "Fake It Tastefully" heading and the "Engine ini asset-agnostic..." hint box removed.
+
+**Fixed**
+- "MAIN HERO" overlapping "No. 1 <hero>": the Global Ranking panel had a fixed `top:39%`; it is now anchored directly above the hero title block (height measured in JS, `--hero-copy-h`). In Feed/Card the rank artwork is slightly smaller so the panel still fits between the identity block and the title. Checked 27 heroes x 3 ratios: 0 overlaps.
+- Live 3D tilt now honours `prefers-reduced-motion` (no tilt / pointer light; also reacts if the setting changes while the page is open). `pointerleave` now also resets `--cursor-x/y`.
+- Service worker cache bumped to v4-4 (it is cache-first, so users would otherwise keep the old files).
+
 ## Still open (found in audit, not changed)
-- "MAIN HERO" label overlaps the "No. 1 <hero>" line under the artwork.
+- Feed and Card ratios: the skin-name line under the hero title runs into the stats cards.
+- Viewport <= 640px: the media queries re-flow the whole card (stats stack in one column, identity text overlaps). Desktop layout is unaffected; the Generate HTML output always uses the desktop layout.
 - On phones the preview sits below the whole control panel.
-- Live tilt ignores `prefers-reduced-motion`.
+- "Animated Export" label also covers the (static) WebP button.

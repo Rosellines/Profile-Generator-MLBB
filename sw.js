@@ -1,4 +1,4 @@
-const CACHE = 'mlbb-flex-v4-3-shell';
+const CACHE = 'mlbb-flex-v4-4-shell';
 const SHELL = ['./','index.html','style.css','script.js','api.js','catalog-local.js','hero-skin-catalog.js','manifest.json','skins-live.json','feature-engine.js','html-generator.js','sw.js'];
 const PUBLIC_PATH = /^(?:\/(?:index\.html|style\.css|script\.js|api\.js|catalog-local\.js|hero-skin-catalog\.js|feature-engine\.js|html-generator\.js|manifest\.json|skins-live\.json|sw\.js)|\/assets\/)/;
 
