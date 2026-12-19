@@ -91,7 +91,7 @@ function send(response, status, type, body) {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Content-Security-Policy": "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api-mobilelegends.vercel.app https://mlbb-api.vercel.app https://raw.githubusercontent.com https://quickchart.io; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self'"
+    "Content-Security-Policy": "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://wsrv.nl https://api-mobilelegends.vercel.app https://mlbb-api.vercel.app https://raw.githubusercontent.com https://quickchart.io; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self'"
   });
   response.end(body);
 }

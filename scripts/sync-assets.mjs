@@ -15,7 +15,7 @@ const jobs = [];
 for (const hero of catalog.heroes || []) {
   for (const skin of hero.skins || []) {
     if (!skin.asset || !/^https?:\/\//i.test(skin.asset)) continue;
-    const ext = path.extname(new URL(skin.asset).pathname).toLowerCase() || ".png";
+    const ext = ".webp"; // always stored as resized WebP (see fetch below)
     const relative = path.join("assets", "skins", slugify(hero.name), `${slugify(skin.name)}${ext}`);
     jobs.push({ hero, skin, relative });
   }
@@ -40,7 +40,10 @@ async function worker() {
         continue;
       } catch {}
 
-      const response = await fetch(job.skin.asset, { redirect: "follow" });
+      // Raw splash PNGs are 2-3 MB each (~2.5 GB for the full catalog). Download a
+      // 960px-wide WebP instead (~60-120 KB each).
+      const resized = `https://wsrv.nl/?url=${encodeURIComponent(job.skin.asset)}&w=960&output=webp&q=80&we`;
+      const response = await fetch(resized, { redirect: "follow" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const bytes = new Uint8Array(await response.arrayBuffer());
       await fs.writeFile(destination, bytes);

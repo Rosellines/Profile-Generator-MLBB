@@ -11,15 +11,15 @@ const roleHeroes = {
 };
 
 const RANK_ASSETS = {
-  "MYTHICAL IMMORTAL": "assets/rank/mythical-immortal.png",
-  "MYTHICAL GLORY": "assets/rank/mythic-glory.png",
-  "MYTHICAL HONOR": "assets/rank/mythical-honor.png",
-  "MYTHICAL": "assets/rank/mythic.png",
-  "LEGENDS": "assets/rank/Legends.png",
-  "EPIC": "assets/rank/epic.png"
+  "MYTHICAL IMMORTAL": "assets/rank/mythical-immortal.webp",
+  "MYTHICAL GLORY": "assets/rank/mythic-glory.webp",
+  "MYTHICAL HONOR": "assets/rank/mythical-honor.webp",
+  "MYTHICAL": "assets/rank/mythic.webp",
+  "LEGENDS": "assets/rank/legends.webp",
+  "EPIC": "assets/rank/epic.webp"
 };
 
-const AVATAR_BORDER_ASSETS = ["frame_001_part1.png", "frame_002_part1.png", "frame_003_part1.png", "frame_004_part1.png", "frame_005_part1.png", "frame_006_part1.png", "frame_007_part1.png", "frame_008_part1.png", "frame_009_part1.png", "frame_010_part1.png", "frame_011_part1.png", "frame_012_part1.png", "frame_013_part1.png", "frame_014_part1.png", "frame_015_part1.png", "frame_016_part1.png", "frame_017_part1.png", "frame_018_part1.png", "frame_019_part1.png", "frame_020_part1.png", "frame_021_part1.png", "frame_022_part1.png", "frame_023_part1.png", "frame_024_part1.png", "frame_025_part1.png", "frame_026_part1.png", "frame_027_part1.png", "frame_028_part1.png", "frame_029_part1.png", "frame_030_part1.png", "frame_031_part1.png", "frame_032_part1.png", "frame_033_part1.png", "frame_034_part1.png", "frame_035_part1.png", "frame_036_part1.png", "frame_037_part1.png", "frame_038_part1.png", "frame_039_part1.png", "frame_040_part1.png", "frame_041_part1.png", "frame_042_part1.png", "frame_043_part1.png", "frame_044_part1.png", "frame_045_part1.png", "frame_046_part1.png", "frame_047_part1.png", "frame_048_part1.png", "frame_049_part1.png", "frame_050_part1.png", "frame_051_part2.png", "frame_052_part2.png", "frame_053_part2.png", "frame_054_part2.png", "frame_055_part2.png", "frame_056_part2.png", "frame_057_part2.png", "frame_058_part2.png", "frame_059_part2.png", "frame_060_part2.png", "frame_061_part2.png", "frame_062_part2.png", "frame_063_part2.png", "frame_064_part2.png", "frame_065_part2.png", "frame_066_part2.png", "frame_067_part2.png", "frame_068_part2.png", "frame_069_part2.png", "frame_070_part2.png", "frame_071_part2.png", "frame_072_part2.png", "frame_073_part2.png", "frame_074_part2.png", "frame_075_part2.png", "frame_076_part2.png", "frame_077_part2.png", "frame_078_part2.png", "frame_079_part2.png", "frame_080_part2.png", "frame_081_part2.png", "frame_082_part2.png", "frame_083_part2.png", "frame_084_part2.png", "frame_085_part2.png", "frame_086_part2.png", "frame_087_part2.png", "frame_088_part2.png", "frame_089_part2.png", "frame_090_part2.png", "frame_091_part2.png", "frame_092_part2.png", "frame_093_part2.png", "frame_094_part2.png", "frame_095_part2.png", "frame_096_part2.png", "frame_097_part2.png", "frame_098_part2.png", "frame_099_part2.png", "frame_100_part2.png", "frame_101_part3.png", "frame_102_part3.png", "frame_103_part3.png", "frame_104_part3.png", "frame_105_part3.png", "frame_106_part3.png", "frame_107_part3.png", "frame_108_part3.png", "frame_109_part3.png", "frame_110_part3.png", "frame_111_part3.png", "frame_112_part3.png", "frame_113_part3.png", "frame_114_part3.png", "frame_115_part3.png", "frame_116_part3.png", "frame_117_part3.png", "frame_118_part3.png", "frame_119_part3.png", "frame_120_part3.png", "frame_121_part3.png", "frame_122_part3.png", "frame_123_part3.png", "frame_124_part3.png", "frame_125_part3.png", "frame_126_part3.png", "frame_127_part3.png", "frame_128_part3.png", "frame_129_part3.png", "frame_130_part3.png", "frame_131_part3.png", "frame_132_part3.png", "frame_133_part3.png", "frame_134_part3.png", "frame_135_part3.png", "frame_136_part3.png", "frame_137_part3.png", "frame_138_part3.png", "frame_139_part3.png", "frame_140_part3.png", "frame_141_part3.png", "frame_142_part3.png", "frame_143_part3.png", "frame_144_part3.png", "frame_145_part3.png", "frame_146_part3.png", "frame_147_part3.png", "frame_148_part3.png", "frame_149_part3.png", "frame_150_part3.png", "frame_151_part3.png", "frame_152_part3.png", "frame_153_part3.png", "frame_154_part3.png", "frame_155_part3.png", "frame_156_part3.png", "frame_157_part3.png", "frame_158_part3.png", "frame_159_part4.png", "frame_160_part4.png", "frame_161_part4.png", "frame_162_part4.png", "frame_163_part4.png", "frame_164_part4.png", "frame_165_part4.png", "frame_166_part4.png", "frame_167_part4.png", "frame_168_part4.png", "frame_169_part4.png", "frame_170_part4.png", "frame_171_part4.png", "frame_172_part4.png", "frame_173_part4.png", "frame_174_part4.png", "frame_175_part4.png", "frame_176_part4.png", "frame_177_part4.png", "frame_178_part4.png", "frame_179_part4.png", "frame_180_part4.png", "frame_181_part4.png", "frame_182_part4.png", "frame_183_part4.png", "frame_184_part4.png", "frame_185_part4.png", "frame_186_part4.png", "frame_187_part4.png"];
+const AVATAR_BORDER_ASSETS = ["frame_001_part1.webp", "frame_002_part1.webp", "frame_003_part1.webp", "frame_004_part1.webp", "frame_005_part1.webp", "frame_006_part1.webp", "frame_007_part1.webp", "frame_008_part1.webp", "frame_009_part1.webp", "frame_010_part1.webp", "frame_011_part1.webp", "frame_012_part1.webp", "frame_013_part1.webp", "frame_014_part1.webp", "frame_015_part1.webp", "frame_016_part1.webp", "frame_017_part1.webp", "frame_018_part1.webp", "frame_019_part1.webp", "frame_020_part1.webp", "frame_021_part1.webp", "frame_022_part1.webp", "frame_023_part1.webp", "frame_024_part1.webp", "frame_025_part1.webp", "frame_026_part1.webp", "frame_027_part1.webp", "frame_028_part1.webp", "frame_029_part1.webp", "frame_030_part1.webp", "frame_031_part1.webp", "frame_032_part1.webp", "frame_033_part1.webp", "frame_034_part1.webp", "frame_035_part1.webp", "frame_036_part1.webp", "frame_037_part1.webp", "frame_038_part1.webp", "frame_039_part1.webp", "frame_040_part1.webp", "frame_041_part1.webp", "frame_042_part1.webp", "frame_043_part1.webp", "frame_044_part1.webp", "frame_045_part1.webp", "frame_046_part1.webp", "frame_047_part1.webp", "frame_048_part1.webp", "frame_049_part1.webp", "frame_050_part1.webp", "frame_051_part2.webp", "frame_052_part2.webp", "frame_053_part2.webp", "frame_054_part2.webp", "frame_055_part2.webp", "frame_056_part2.webp", "frame_057_part2.webp", "frame_058_part2.webp", "frame_059_part2.webp", "frame_060_part2.webp", "frame_061_part2.webp", "frame_062_part2.webp", "frame_063_part2.webp", "frame_064_part2.webp", "frame_065_part2.webp", "frame_066_part2.webp", "frame_067_part2.webp", "frame_068_part2.webp", "frame_069_part2.webp", "frame_070_part2.webp", "frame_071_part2.webp", "frame_072_part2.webp", "frame_073_part2.webp", "frame_074_part2.webp", "frame_075_part2.webp", "frame_076_part2.webp", "frame_077_part2.webp", "frame_078_part2.webp", "frame_079_part2.webp", "frame_080_part2.webp", "frame_081_part2.webp", "frame_082_part2.webp", "frame_083_part2.webp", "frame_084_part2.webp", "frame_085_part2.webp", "frame_086_part2.webp", "frame_087_part2.webp", "frame_088_part2.webp", "frame_089_part2.webp", "frame_090_part2.webp", "frame_091_part2.webp", "frame_092_part2.webp", "frame_093_part2.webp", "frame_094_part2.webp", "frame_095_part2.webp", "frame_096_part2.webp", "frame_097_part2.webp", "frame_098_part2.webp", "frame_099_part2.webp", "frame_100_part2.webp", "frame_101_part3.webp", "frame_102_part3.webp", "frame_103_part3.webp", "frame_104_part3.webp", "frame_105_part3.webp", "frame_106_part3.webp", "frame_107_part3.webp", "frame_108_part3.webp", "frame_109_part3.webp", "frame_110_part3.webp", "frame_111_part3.webp", "frame_112_part3.webp", "frame_113_part3.webp", "frame_114_part3.webp", "frame_115_part3.webp", "frame_116_part3.webp", "frame_117_part3.webp", "frame_118_part3.webp", "frame_119_part3.webp", "frame_120_part3.webp", "frame_121_part3.webp", "frame_122_part3.webp", "frame_123_part3.webp", "frame_124_part3.webp", "frame_125_part3.webp", "frame_126_part3.webp", "frame_127_part3.webp", "frame_128_part3.webp", "frame_129_part3.webp", "frame_130_part3.webp", "frame_131_part3.webp", "frame_132_part3.webp", "frame_133_part3.webp", "frame_134_part3.webp", "frame_135_part3.webp", "frame_136_part3.webp", "frame_137_part3.webp", "frame_138_part3.webp", "frame_139_part3.webp", "frame_140_part3.webp", "frame_141_part3.webp", "frame_142_part3.webp", "frame_143_part3.webp", "frame_144_part3.webp", "frame_145_part3.webp", "frame_146_part3.webp", "frame_147_part3.webp", "frame_148_part3.webp", "frame_149_part3.webp", "frame_150_part3.webp", "frame_151_part3.webp", "frame_152_part3.webp", "frame_153_part3.webp", "frame_154_part3.webp", "frame_155_part3.webp", "frame_156_part3.webp", "frame_157_part3.webp", "frame_158_part3.webp", "frame_159_part4.webp", "frame_160_part4.webp", "frame_161_part4.webp", "frame_162_part4.webp", "frame_163_part4.webp", "frame_164_part4.webp", "frame_165_part4.webp", "frame_166_part4.webp", "frame_167_part4.webp", "frame_168_part4.webp", "frame_169_part4.webp", "frame_170_part4.webp", "frame_171_part4.webp", "frame_172_part4.webp", "frame_173_part4.webp", "frame_174_part4.webp", "frame_175_part4.webp", "frame_176_part4.webp", "frame_177_part4.webp", "frame_178_part4.webp", "frame_179_part4.webp", "frame_180_part4.webp", "frame_181_part4.webp", "frame_182_part4.webp", "frame_183_part4.webp", "frame_184_part4.webp", "frame_185_part4.webp", "frame_186_part4.webp", "frame_187_part4.webp"];
 
 const rankVisuals = {
   "MYTHICAL IMMORTAL": { className: "rank-mythical-immortal", icon: RANK_ASSETS["MYTHICAL IMMORTAL"] },
@@ -391,6 +391,30 @@ function sanitizeCatalog(manifest) {
   return m;
 }
 
+
+// Remote splash art on raw.githubusercontent.com is 2-3 MB per PNG. Route it
+// through an image resizer (WebP, capped width) and fall back to the original
+// URL if the resizer is unreachable.
+const ART_PROXY = "https://wsrv.nl/";
+const ART_MAX_WIDTH = 960;
+const artProxyFailed = new Set();
+const artProxyProbed = new Set();
+function optimizedArtUrl(url) {
+  if (!url || /^(data|blob):/i.test(url)) return url;
+  try {
+    const u = new URL(url);
+    if (u.hostname !== "raw.githubusercontent.com" || artProxyFailed.has(url)) return url;
+    const proxied = `${ART_PROXY}?url=${encodeURIComponent(url)}&w=${ART_MAX_WIDTH}&output=webp&q=80&we`;
+    if (!artProxyProbed.has(url)) {
+      artProxyProbed.add(url);
+      const probe = new Image();
+      probe.onerror = () => { artProxyFailed.add(url); if (typeof render === "function") render(); };
+      probe.src = proxied;
+    }
+    return proxied;
+  } catch (_error) { return url; }
+}
+
 function safeAssetUrl(value) {
   if (!value) return "";
   const raw = String(value).trim();
@@ -614,7 +638,7 @@ function paintControls() {
   fillSelect(refs.rank, state.manifest.ranks);
   if (refs.backgroundMode) refs.backgroundMode.value = state.selections.backgroundMode || (state.customBackground ? "custom" : "artwork");
   fillSelect(refs.gender, Object.entries(genderOptions), ([key]) => key, ([, value]) => value.label);
-  if (refs.avatarBorder) fillSelect(refs.avatarBorder, AVATAR_BORDER_ASSETS, (name) => name, (name) => name.replace(/\.png$/i, "").replace(/_/g, " ").replace(/\bpart\d+\b/i, "").trim());
+  if (refs.avatarBorder) fillSelect(refs.avatarBorder, AVATAR_BORDER_ASSETS, (name) => name, (name) => name.replace(/\.(png|webp)$/i, "").replace(/_/g, " ").replace(/\bpart\d+\b/i, "").trim());
   fillSelect(refs.region, regionOptions, (item) => item[0], (item) => `${item[2]} ${item[1]}`);
   fillSelect(refs.role, ["All", ...Object.keys(roleHeroes)]);
   fillSelect(refs.hero, getRoleHeroes(), (hero) => hero.id, (hero) => hero.name);
@@ -808,7 +832,7 @@ function render() {
   const frameColor = state.customFrame ? refs.frameColor1.value : frame.color;
   const frameAltColor = state.customFrame ? refs.frameColor2.value : presetFrameSecondary;
   const backgroundMode = state.selections.backgroundMode || (state.customBackground ? "custom" : "artwork");
-  const heroBackgroundAsset = state.artworkDataUrl || safeAssetUrl(skin.asset) || safeAssetUrl(hero.asset) || "";
+  const heroBackgroundAsset = state.artworkDataUrl || optimizedArtUrl(safeAssetUrl(skin.asset) || safeAssetUrl(hero.asset)) || "";
   refs.backgroundLayer.classList.toggle("artwork-auto", backgroundMode === "artwork" && Boolean(heroBackgroundAsset));
   refs.backgroundLayer.style.removeProperty("--art-bg");
   refs.backgroundLayer.style.background = "";
@@ -829,7 +853,7 @@ function render() {
   refs.card.style.setProperty("--rarity", refs.rarityColor.value);
   const featureClasses = ["holo-on","holo-strong","font-modern","font-mono","font-scale"].filter(cls => refs.card.classList.contains(cls));
   refs.card.className = `profile-card ratio-${state.selections.mode} effect-${state.selections.effect}${refs.card.classList.contains("is-hovering") ? " is-hovering" : ""} ${featureClasses.join(" ")}`;
-  const heroAsset = state.artworkDataUrl || safeAssetUrl(skin.asset) || safeAssetUrl(hero.asset) || "";
+  const heroAsset = state.artworkDataUrl || optimizedArtUrl(safeAssetUrl(skin.asset) || safeAssetUrl(hero.asset)) || "";
   const artLayers = [
     heroAsset ? `url("${heroAsset}") center/cover no-repeat` : "",
     skinStyle,

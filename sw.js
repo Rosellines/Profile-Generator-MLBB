@@ -1,4 +1,4 @@
-const CACHE = 'mlbb-flex-v4-shell';
+const CACHE = 'mlbb-flex-v4-2-shell';
 const SHELL = ['./','index.html','style.css','script.js','api.js','catalog-local.js','hero-skin-catalog.js','manifest.json','skins-live.json','feature-engine.js','sw.js'];
 const PUBLIC_PATH = /^(?:\/(?:index\.html|style\.css|script\.js|api\.js|catalog-local\.js|hero-skin-catalog\.js|feature-engine\.js|manifest\.json|skins-live\.json|sw\.js)|\/assets\/)/;
 
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
     })));
     return;
   }
-  if (u.protocol === 'https:' && /raw\.githubusercontent\.com$/.test(u.hostname) && /\.(png|jpe?g|webp|gif|svg)$/i.test(u.pathname)) {
+  if (u.protocol === 'https:' && (/raw\.githubusercontent\.com$/.test(u.hostname) && /\.(png|jpe?g|webp|gif|svg)$/i.test(u.pathname) || u.hostname === 'wsrv.nl')) {
     e.respondWith(caches.match(e.request).then(cached => cached || fetch(e.request).then(r => {
       if (!r.ok) return r;
       const copy = r.clone();

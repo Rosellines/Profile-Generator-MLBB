@@ -14,3 +14,14 @@ This build keeps the V4.0.1 security boundary and fixes the reviewed UI/UX issue
 - The Node static server remains localhost-by-default, uses an explicit public surface, rejects symlink escapes, and does not expose arbitrary working-directory files.
 
 No package dependencies were added.
+
+# Audit & Asset Optimization (v4.0.2)
+
+- Local assets: 21.2 MB -> 3.1 MB. Rank icons (1.3-1.5 MB PNG, ~900x1000) -> 480px-tall WebP (~45 KB). Achievement icons -> 128px WebP (~8 KB). Footer banners -> 640px WebP. 187 avatar frames -> WebP.
+- Remote skin splash art (2-3 MB PNG from raw.githubusercontent.com) now goes through an image resizer (wsrv.nl, 960px WebP) with automatic fallback to the original URL.
+- `scripts/sync-assets.mjs` downloads resized WebP instead of full PNGs.
+- Bug fix: `assets/rank/Legends.png` was referenced with a capital L but the file is `legends.png` (404 on Linux/Vercel).
+- Removed junk: `node` (accidentally committed process list), unused `mlbb-flex-story.png` (2.1 MB) and `border-frame.png`.
+- CSP (vercel.json + server.mjs) allows `https://wsrv.nl`; service worker cache bumped and also caches resized art.
+- index.html: description/theme-color meta, preconnect hints, explicit width/height + lazy/async decoding on images (less layout shift).
+- Added `.gitignore`.
