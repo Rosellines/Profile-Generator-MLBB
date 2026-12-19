@@ -61,6 +61,8 @@ No package dependencies were added.
 **Fixed**
 - "MAIN HERO" overlapping "No. 1 <hero>": the Global Ranking panel had a fixed `top:39%`; it is now anchored directly above the hero title block (height measured in JS, `--hero-copy-h`). In Feed/Card the rank artwork is slightly smaller so the panel still fits between the identity block and the title. Checked 27 heroes x 3 ratios: 0 overlaps.
 - Live 3D tilt now honours `prefers-reduced-motion` (no tilt / pointer light; also reacts if the setting changes while the page is open). `pointerleave` now also resets `--cursor-x/y`.
+- Export is now HD: the live preview shows a 960px proxy copy (wsrv.nl) of the splash art, which was being upscaled to 1080-2160px in the PNG (blurry). The exporter now fetches the original full-resolution art for the hero (re-encoded to high-quality WebP only if it is huge, capped at 2048-4096px) and falls back to the proxy copy if that fails. Also applies to WebP export. Measured on a mock: edge sharpness 3.7x higher at 1x.
+- Top-right title (under the stars) is now 11px (was 6px) and the block sits 12px further in from the card edge so the longest title still fits.
 - Service worker cache bumped to v4-4 (it is cache-first, so users would otherwise keep the old files).
 
 ## Still open (found in audit, not changed)

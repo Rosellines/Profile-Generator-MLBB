@@ -809,10 +809,12 @@ select option{background:#0c1522;color:#edf3ff}
   filter:drop-shadow(0 7px 14px rgba(0,0,0,.52)) drop-shadow(0 0 15px var(--rank-glow));
 }
 
-/* v32 requested-only: top-right title is 6px. */
+/* Top-right title under the stars (was 6px, too small to read). */
 .top-rank-title{
-  font-size:6px !important;
+  font-size:11px !important;
+  letter-spacing:.8px;
 }
+@media (max-width:640px){.top-rank-title{font-size:9px !important}}
 
 /* V4 Engine Lab */
 .tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px}
@@ -974,3 +976,6 @@ details.advanced[open]{padding-bottom:14px}
 .export-group button,.export-group select{white-space:nowrap}
 .export-group select{min-width:76px}
 #smartLayoutBtn,#webmBtn{margin-top:10px}
+
+/* 11px title is wider; pull the stars/title block in from the card edge so the longest title stays inside. */
+.top-rank-panel{right:-3px}

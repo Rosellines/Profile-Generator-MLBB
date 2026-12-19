@@ -1670,6 +1670,9 @@ async function elementToPng(element, mode, multiplier = 1) {
   // The previous exporter only inlined <img> elements, so remote skin artwork
   // could remain external and disappear inside the SVG foreignObject.
   await inlineImagesAsDataUrls(clone);
+  // The live preview uses a 960px proxy copy of the splash art. For the PNG, swap the hero art
+  // for the original full-resolution file (falls back to the proxy copy if it can't be fetched).
+  await upgradeHeroArtForExport(clone, Math.max(outputSize.width, outputSize.height));
   await inlineBackgroundImagesAsDataUrls(clone);
 
   const serializer = new XMLSerializer();
@@ -1708,6 +1711,71 @@ async function elementToPng(element, mode, multiplier = 1) {
   context.drawImage(image, 0, 0, outputSize.width, outputSize.height);
 
   return canvas.toDataURL("image/png");
+}
+
+// Original art URL behind a wsrv.nl proxy URL ("" if the URL isn't proxied).
+function originalArtUrl(proxiedUrl) {
+  try {
+    const u = new URL(proxiedUrl);
+    if (u.origin + "/" !== ART_PROXY) return "";
+    const inner = u.searchParams.get("url") || "";
+    return safeAssetUrl(inner);
+  } catch (_error) { return ""; }
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+// Fetch an image at full resolution as a data URL. Only re-encodes when the file is very large
+// (keeps the SVG payload manageable); then it scales down smoothly, never below `maxSide`.
+async function fetchFullResDataUrl(url, maxSide) {
+  const response = await fetch(url, { mode: "cors" });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const blob = await response.blob();
+  const bitmap = await createImageBitmap(blob);
+  const longest = Math.max(bitmap.width, bitmap.height);
+  const cap = Math.max(2048, Math.min(4096, maxSide));
+  if (blob.size <= 3.5 * 1024 * 1024 && longest <= cap) {
+    bitmap.close?.();
+    return blobToDataUrl(blob);
+  }
+  const ratio = Math.min(1, cap / longest);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+  canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+  const ctx = canvas.getContext("2d", { alpha: true });
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  // WebP keeps transparency at high quality and is far smaller than PNG (PNG is the fallback).
+  return canvas.toDataURL("image/webp", 0.95);
+}
+
+async function upgradeHeroArtForExport(root, maxSide) {
+  const heroArt = root.querySelector("#heroArt");
+  const style = heroArt && heroArt.getAttribute("style");
+  if (!style || !/wsrv\.nl/i.test(style)) return;
+  const regex = /url\(\s*(['"]?)(.*?)\1\s*\)/gi;
+  let match;
+  let result = style;
+  while ((match = regex.exec(style))) {
+    const original = originalArtUrl(match[2].replace(/&amp;/g, "&"));
+    if (!original) continue;
+    try {
+      const dataUrl = await fetchFullResDataUrl(original, maxSide);
+      result = result.split(match[0]).join(`url("${dataUrl}")`);
+    } catch (_error) {
+      // Keep the proxied copy: still renders, just at the lower resolution.
+    }
+  }
+  if (result !== style) heroArt.setAttribute("style", result);
 }
 
 async function inlineImagesAsDataUrls(root) {
