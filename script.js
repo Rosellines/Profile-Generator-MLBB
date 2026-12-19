@@ -55,7 +55,21 @@ const regionOptions = [
   ["EG", "Egypt", "🇪🇬"], ["NG", "Nigeria", "🇳🇬"]
 ];
 
-const rarityOptions = ["Mythic", "Legend", "Collector", "Epic", "Special", "Rare", "Elite", "Basic"];
+const rarityOptions = ["None", "Basic", "Elite", "Special", "Epic", "Legend", "Collector", "Mythic", "Rare"];
+const rarityLabels = { None: "Tanpa label" };
+const rarityColors = { Basic: "#9aa5b1", Elite: "#67d7ff", Rare: "#77a7ff", Special: "#74f0b3", Epic: "#c38cff", Legend: "#f6d66d", Collector: "#ffb65c", Mythic: "#ff79d2" };
+// The live skin catalog only ships "Basic" (one per hero) and "Rare" (a placeholder for every
+// other skin), so neither is a trustworthy tier. Show no label instead of a wrong one;
+// the user can still pick any tier by hand.
+const rarityPlaceholders = ["Basic", "Rare"];
+function resolveSkinRarity(skin) {
+  const value = skin && skin.rarity;
+  return rarityOptions.includes(value) && !rarityPlaceholders.includes(value) ? value : "None";
+}
+function syncRarityColor() {
+  const color = rarityColors[refs.rarity.value];
+  if (color && refs.rarityColor) refs.rarityColor.value = color;
+}
 const emblemOptions = ["Best Carry", "Best Initiator", "Best Finisher", "Best Roamer", "Best Jungler", "Best Laner", "Best Tanker", "Best Damage Dealer", "Best Burst", "Best DPS", "Best Assassin", "Best Duelist", "Best Pusher"];
 const badgeOptions = ["MVP", "Legendary", "Savage", "Comeback King", "Victory Maker", "Godlike"];
 const heroAliases = {
@@ -368,7 +382,7 @@ function cacheRefs() {
     "frameOut", "badgeOut", "ignOut", "pidOut", "serverOut", "bioOut", "titleOut", "rankOut", "heroOut",
     "skinOut", "rarityOut", "emblemOut", "rankIconOut", "rankPointsOut", "artworkRankIconOut", "artworkRankPointsOut", "globalHeroOut", "genderOut", "regionOut", "wrOut", "matchesOut", "mvpOut", "savageOut", "legendaryOut",
     "emblemLevelOut", "modeOut", "dragHint", "heroLayer", "regionFlagOut", "avatarLayer", "apiBadge", "apiStatusText",
-    "apiSourceText", "refreshApiBtn"
+    "apiSourceText", "refreshApiBtn", "fxIntensity", "fxIntensityOut"
   ].forEach((id) => {
     refs[id] = $(id);
   });
@@ -639,10 +653,10 @@ function paintControls() {
   if (refs.backgroundMode) refs.backgroundMode.value = state.selections.backgroundMode || (state.customBackground ? "custom" : "artwork");
   fillSelect(refs.gender, Object.entries(genderOptions), ([key]) => key, ([, value]) => value.label);
   if (refs.avatarBorder) fillSelect(refs.avatarBorder, AVATAR_BORDER_ASSETS, (name) => name, (name) => name.replace(/\.(png|webp)$/i, "").replace(/_/g, " ").replace(/\bpart\d+\b/i, "").trim());
-  fillSelect(refs.region, regionOptions, (item) => item[0], (item) => `${item[2]} ${item[1]}`);
+  fillSelect(refs.region, regionOptions, (item) => item[0], (item) => `${item[1]} (${item[0]})`);
   fillSelect(refs.role, ["All", ...Object.keys(roleHeroes)]);
   fillSelect(refs.hero, getRoleHeroes(), (hero) => hero.id, (hero) => hero.name);
-  fillSelect(refs.rarity, rarityOptions);
+  fillSelect(refs.rarity, rarityOptions, (item) => item, (item) => rarityLabels[item] || item);
   fillSelect(refs.emblems, emblemOptions);
   fillSelect(refs.badges, badgeOptions);
 
@@ -685,7 +699,8 @@ function paintSkinSelect() {
   const hero = getHero();
   fillSelect(refs.skin, hero.skins, (skin) => skin.id, (skin) => skin.name);
   refs.skin.value = state.selections.skinId;
-  refs.rarity.value = rarityOptions.includes(getSkin().rarity) ? getSkin().rarity : "Rare";
+  refs.rarity.value = resolveSkinRarity(getSkin());
+  syncRarityColor();
 }
 
 function paintSwatches(containerId, items, selectedId, onPick, painter) {
@@ -851,6 +866,15 @@ function render() {
   refs.card.style.setProperty("--glow-primary", frameColor);
   refs.card.style.setProperty("--glow-secondary", frameAltColor);
   refs.card.style.setProperty("--rarity", refs.rarityColor.value);
+  const fx = Math.max(20, Math.min(160, Number(refs.fxIntensity?.value) || 100));
+  refs.card.style.setProperty("--fx", String(fx / 100));
+  if (refs.fxIntensityOut) refs.fxIntensityOut.textContent = `${fx}%`;
+  if (refs.fxIntensity) refs.fxIntensity.disabled = state.selections.effect === "none" && !refs.card.classList.contains("holo-on");
+  document.querySelectorAll(".effect-row button").forEach((btn) => {
+    const on = btn.dataset.effect === state.selections.effect;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", String(on));
+  });
   const featureClasses = ["holo-on","holo-strong","font-modern","font-mono","font-scale"].filter(cls => refs.card.classList.contains(cls));
   refs.card.className = `profile-card ratio-${state.selections.mode} effect-${state.selections.effect}${refs.card.classList.contains("is-hovering") ? " is-hovering" : ""} ${featureClasses.join(" ")}`;
   const heroAsset = state.artworkDataUrl || optimizedArtUrl(safeAssetUrl(skin.asset) || safeAssetUrl(hero.asset)) || "";
@@ -896,15 +920,17 @@ function render() {
   refs.regionOut.firstChild.nodeValue = region[0];
   refs.regionOut.title = region[1];
   if (refs.regionFlagOut) {
-    const emoji = region[2] || "🌐";
-    refs.regionFlagOut.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="28" viewBox="0 0 40 28"><rect width="40" height="28" rx="6" fill="#101827"/><text x="20" y="21" text-anchor="middle" font-size="19">${emoji}</text></svg>`)}`;
+    refs.regionFlagOut.src = `assets/flags/${region[0].toLowerCase()}.svg`;
     refs.regionFlagOut.alt = `${region[1]} flag`;
     refs.regionFlagOut.title = region[1];
   }
   refs.heroOut.textContent = hero.name.toUpperCase();
   fitHeroTitleToCard();
   refs.skinOut.textContent = skin.name;
-  refs.rarityOut.textContent = refs.rarity.value.toUpperCase();
+  const rarityNone = refs.rarity.value === "None";
+  refs.rarityOut.textContent = rarityNone ? "" : refs.rarity.value.toUpperCase();
+  refs.rarityOut.hidden = rarityNone;
+  refs.rarityOut.style.setProperty("--rarity", refs.rarityColor.value);
 
   refs.wrOut.textContent = `${Number(refs.wr.value || 0)}%`;
   refs.matchesOut.textContent = Number(refs.matches.value || 0).toLocaleString("en-US");
@@ -1118,7 +1144,8 @@ function wireEvents() {
     state.selections.backgroundMode = "artwork";
     state.customBackground = false;
 
-    refs.rarity.value = rarityOptions.includes(getSkin().rarity) ? getSkin().rarity : "Rare";
+    refs.rarity.value = resolveSkinRarity(getSkin());
+    syncRarityColor();
     render();
     saveUserState();
   });
@@ -1131,7 +1158,7 @@ function wireEvents() {
     });
   }
 
-  refs.rarity.addEventListener("change", () => render());
+  refs.rarity.addEventListener("change", () => { syncRarityColor(); render(); });
   if (refs.backgroundMode) {
     refs.backgroundMode.addEventListener("change", () => {
       state.selections.backgroundMode = refs.backgroundMode.value;
@@ -1140,6 +1167,7 @@ function wireEvents() {
     });
   }
   ["skinColor1", "skinColor2", "rarityColor"].forEach((id) => refs[id].addEventListener("input", render));
+  if (refs.fxIntensity) refs.fxIntensity.addEventListener("input", render);
   ["backgroundColor1", "backgroundColor2", "backgroundColor3"].forEach((id) => {
     refs[id].addEventListener("input", () => {
       state.customBackground = true;

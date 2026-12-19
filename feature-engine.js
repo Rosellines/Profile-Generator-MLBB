@@ -45,33 +45,6 @@
     return { wr: clamp(n('wr'), 0, 100), matches: clamp(n('matches'), 0, 999999), mvp: clamp(n('mvp'), 0, 999999), savage: clamp(n('savage'), 0, 99999), legendary: clamp(n('legendary'), 0, 999999), emblemLevel: clamp(n('emblemLevel'), 0, 100) };
   }
 
-  F.getFlexScore = () => {
-    const s = getStats();
-    const hero = typeof getHero === 'function' ? getHero() : null;
-    const skin = typeof getSkin === 'function' ? getSkin() : null;
-    const rarity = rarityMap[$('rarity')?.value] || rarityMap.Rare;
-    const rank = rankMap[$('rank')?.value] || 25;
-    const mastery = clamp((s.wr - 50) * 1.2, 0, 60);
-    const volume = clamp(Math.log10(s.matches + 1) * 8, 0, 40);
-    const mvps = clamp(Math.log10(s.mvp + 1) * 7, 0, 35);
-    const savage = clamp(Math.log10(s.savage + 1) * 9, 0, 35);
-    const legendary = clamp(Math.log10(s.legendary + 1) * 4, 0, 25);
-    const emblem = clamp(s.emblemLevel * .25, 0, 25);
-    const skinBonus = skin ? clamp((hero?.skins?.length || 1) * .35, 0, 10) : 0;
-    const raw = rank * .28 + rarity.score * .22 + mastery * .24 + volume * .08 + mvps * .06 + savage * .04 + legendary * .03 + emblem * .03 + skinBonus;
-    return Math.round(clamp(raw, 0, 100));
-  };
-
-  F.cardRarity = () => {
-    const score = F.getFlexScore();
-    if (score >= 92) return { key: 'MYTHIC', color: '#ff79d2' };
-    if (score >= 82) return { key: 'LEGENDARY', color: '#f6d66d' };
-    if (score >= 70) return { key: 'EPIC+', color: '#c38cff' };
-    if (score >= 55) return { key: 'EPIC', color: '#67d7ff' };
-    if (score >= 38) return { key: 'RARE', color: '#77a7ff' };
-    return { key: 'STANDARD', color: '#9aa5b1' };
-  };
-
   function skinDNA() {
     const skin = typeof getSkin === 'function' ? getSkin() : {};
     const style = String(skin?.style || '');
@@ -79,7 +52,7 @@
     const c1 = hex($('skinColor1')?.value, colors[0] || '#8e7dff');
     const c2 = hex($('skinColor2')?.value, colors[1] || '#ffffff');
     const rarity = $('rarity')?.value || skin?.rarity || 'Rare';
-    const r = rarityMap[rarity] || rarityMap.Rare;
+    const r = rarityMap[rarity] || { score: 20, color: '#9aa5b1', label: 'NONE' };
     let h = 0, s = 0, l = 0;
     const rgb = (x) => { const n=parseInt(x.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255].map(v=>v/255); };
     const [a,b,c] = rgb(c1); const mx=Math.max(a,b,c), mn=Math.min(a,b,c), d=mx-mn; l=(mx+mn)/2; s=d===0?0:d/(1-Math.abs(2*l-1));
@@ -123,23 +96,11 @@
     return chosen;
   };
 
-  function localFlagSvg(region) {
-    const item = (typeof regionOptions !== 'undefined' ? regionOptions : []).find(x=>x[0]===region);
-    const emoji = item?.[2] || '🌐';
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="28" viewBox="0 0 40 28"><rect width="40" height="28" rx="6" fill="#101827"/><text x="20" y="21" text-anchor="middle" font-size="19">${emoji}</text></svg>`)}`;
-  }
-  F.localFlagSvg=localFlagSvg;
 
   function applyRarityVisuals() {
-    const rarity=$('rarity')?.value || 'Rare'; const r=rarityMap[rarity]||rarityMap.Rare; const cardR=F.cardRarity();
     const card=$('card'); if(!card)return;
-    card.style.setProperty('--rarity',r.color); card.style.setProperty('--card-rarity',cardR.color);
-    card.dataset.rarity=r.label; card.dataset.cardRarity=cardR.key;
-    [$('cardRarityOut'),$('cardRarityPanel')].forEach(chip=>{if(chip){chip.textContent=cardR.key;chip.style.color=cardR.color;chip.style.borderColor=`${cardR.color}88`;}})
     const dna=skinDNA(); const out=$('skinDnaOut'); if(out)out.textContent=dna.dna;
     const traits=$('skinTraitsOut'); if(traits)traits.textContent=dna.traits.join(' · ');
-    const score=$('flexScoreOut'); if(score)score.textContent=String(F.getFlexScore());
-    const score2=$('flexScoreStage'); if(score2)score2.textContent=`FLEX ${F.getFlexScore()}`;
   }
 
   function rankAura() {
@@ -156,13 +117,14 @@
     if(typeof syncLayerControls==='function')syncLayerControls(); if(typeof render==='function')render();
   };
 
-  F.makeConfig=(includeMedia=false)=>({version:4,identity:{ign:safeText($('ign')?.value,40),pid:safeText($('pid')?.value,20),server:safeText($('server')?.value,20),bio:safeText($('bio')?.value,120),title:safeText($('title')?.value,80),rank:safeText($('rank')?.value,40),gender:safeText($('gender')?.value,20),region:safeText($('region')?.value,8),rankPoints:clamp(Number($('rankPoints')?.value||0),0,999999)},selections:JSON.parse(JSON.stringify(state.selections)),visual:{skinColor1:$('skinColor1')?.value,skinColor2:$('skinColor2')?.value,rarityColor:$('rarityColor')?.value,backgroundColor1:$('backgroundColor1')?.value,backgroundColor2:$('backgroundColor2')?.value,backgroundColor3:$('backgroundColor3')?.value,frameMode:$('frameMode')?.value,frameColor1:$('frameColor1')?.value,frameColor2:$('frameColor2')?.value,accent:$('accent')?.value,transparentExport:!!$('transparentExport')?.checked,fontMode:$('fontMode')?.value,fontScale:$('fontScale')?.value,holo:onHolo(),holoStrength:$('holoStrength')?.value},stats:getStats(),layers:JSON.parse(JSON.stringify(state.layers)),activeLayer:state.activeLayer,customBackground:!!state.customBackground,customFrame:!!state.customFrame,avatarDataUrl:includeMedia&&state.avatarDataUrl?.length<1500000?state.avatarDataUrl:'',artworkDataUrl:includeMedia&&state.artworkDataUrl?.length<1500000?state.artworkDataUrl:'',engine:{flexScore:F.getFlexScore(),cardRarity:F.cardRarity(),skinDNA:F.skinDNA()}});
+  F.makeConfig=(includeMedia=false)=>({version:4,identity:{ign:safeText($('ign')?.value,40),pid:safeText($('pid')?.value,20),server:safeText($('server')?.value,20),bio:safeText($('bio')?.value,120),title:safeText($('title')?.value,80),rank:safeText($('rank')?.value,40),gender:safeText($('gender')?.value,20),region:safeText($('region')?.value,8),rankPoints:clamp(Number($('rankPoints')?.value||0),0,999999)},selections:JSON.parse(JSON.stringify(state.selections)),visual:{skinColor1:$('skinColor1')?.value,skinColor2:$('skinColor2')?.value,rarityColor:$('rarityColor')?.value,backgroundColor1:$('backgroundColor1')?.value,backgroundColor2:$('backgroundColor2')?.value,backgroundColor3:$('backgroundColor3')?.value,frameMode:$('frameMode')?.value,frameColor1:$('frameColor1')?.value,frameColor2:$('frameColor2')?.value,accent:$('accent')?.value,transparentExport:!!$('transparentExport')?.checked,fontMode:$('fontMode')?.value,fontScale:$('fontScale')?.value,holo:onHolo(),holoStrength:$('holoStrength')?.value,fxIntensity:$('fxIntensity')?.value},stats:getStats(),layers:JSON.parse(JSON.stringify(state.layers)),activeLayer:state.activeLayer,customBackground:!!state.customBackground,customFrame:!!state.customFrame,avatarDataUrl:includeMedia&&state.avatarDataUrl?.length<1500000?state.avatarDataUrl:'',artworkDataUrl:includeMedia&&state.artworkDataUrl?.length<1500000?state.artworkDataUrl:'',engine:{skinDNA:F.skinDNA(),holoStrength:$('holoStrength')?.value}});
   function onHolo(){const c=$('card');return c?.classList.contains('holo-on')?'on':'off';}
   F.applyConfig=(p)=>{
     if(!p||typeof p!=='object')throw new Error('Config tidak valid'); const i=p.identity||{};
     ['ign','pid','server','bio','title','rank','gender','region','rankPoints'].forEach(k=>{if($(k)&&i[k]!==undefined)$(k).value=String(i[k]);});
     if(p.stats)Object.entries(p.stats).forEach(([k,v])=>{if($(k))$(k).value=String(clamp(Number(v)||0,k==='wr'?0:0,k==='wr'?100:999999));});
     if(p.visual)Object.entries(p.visual).forEach(([k,v])=>{if(k==='transparentExport' && $('transparentExport')) $('transparentExport').checked=!!v; else if(k==='holo'){const c=$('card');c?.classList.toggle('holo-on',v==='on');} else if($(k) && v!==undefined)$(k).value=String(v);});
+    if($('fxIntensity')&&p.visual?.fxIntensity)$('fxIntensity').value=String(clamp(Number(p.visual.fxIntensity)||100,20,160));
     if($('fontMode')){$('card').classList.remove('font-modern','font-mono');if($('fontMode').value==='modern')$('card').classList.add('font-modern');if($('fontMode').value==='mono')$('card').classList.add('font-mono');}
     if($('fontScale')){$('card').style.setProperty('--font-scale',String(Number($('fontScale').value||100)/100));$('card').classList.add('font-scale');}
     if($('holoStrength'))$('card').classList.toggle('holo-strong',$('card').classList.contains('holo-on')&&$('holoStrength').value==='strong');
@@ -193,50 +155,145 @@
     }
   }
   function animationParams() {
-    const seconds = clamp(Number($('animDuration')?.value ?? 4) || 4, 1, 8);
-    const fps = clamp(Number($('animFps')?.value ?? 20) || 20, 8, 30);
+    const seconds = clamp(Number($('animDuration')?.value ?? 3) || 3, 1, 8);
+    const fps = clamp(Number($('animFps')?.value ?? 12) || 12, 6, 30);
     if($('animDuration')) $('animDuration').value = String(seconds);
     if($('animFps')) $('animFps').value = String(fps);
     return {seconds, fps};
   }
 
+  // ---- Real effect capture -------------------------------------------------
+  // Frames are rendered from the real card DOM. CSS animations are frozen and every
+  // effect layer is posed for phase p (0..1), mirroring the keyframes in style.css,
+  // so GIF/WebM show the actual Glow / Scan / Particles / Holo and loop seamlessly.
+  const FX_PATH = [[24,22],[72,30],[66,72],[30,62],[24,22]];
+  const easeInOut = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+  function driftAt(p) {
+    const n = FX_PATH.length - 1, f = Math.min(.999999, p) * n, i = Math.floor(f), t = easeInOut(f - i);
+    return [FX_PATH[i][0] + (FX_PATH[i+1][0] - FX_PATH[i][0]) * t, FX_PATH[i][1] + (FX_PATH[i+1][1] - FX_PATH[i][1]) * t];
+  }
+  function poseFx(card, p) {
+    const [x, y] = driftAt(p);
+    card.style.setProperty('--loop-x', `${x}%`); card.style.setProperty('--loop-y', `${y}%`);
+    card.querySelector('.glow-beam')?.style.setProperty('--glow-progress', `${-18 + 136 * p}%`);
+    const scan = $('scanLayer'); if (scan) scan.style.transform = `translateY(${-110 + 570 * p}%)`;
+    card.style.setProperty('--rise', `${-84 * p}px`);
+    const holo = card.querySelector('.holo-overlay'); if (holo) holo.style.transform = `rotate(${8 + 360 * p}deg)`;
+  }
+  function clearFxPose(card) {
+    ['--loop-x','--loop-y'].forEach(v => card.style.removeProperty(v));
+    card.querySelector('.glow-beam')?.style.removeProperty('--glow-progress');
+    const scan = $('scanLayer'); if (scan) scan.style.transform = '';
+    card.style.removeProperty('--rise');
+    const holo = card.querySelector('.holo-overlay'); if (holo) holo.style.transform = '';
+  }
+  function hasActiveEffect() {
+    return state.selections.effect !== 'none' || $('card').classList.contains('holo-on');
+  }
+  const setAnimStatus = msg => { const el = $('animStatus'); if (el) el.textContent = msg || ''; };
+  const nextTick = () => new Promise(r => setTimeout(r, 0));
+  const loadImg = url => new Promise((res, rej) => { const x = new Image(); x.onload = () => res(x); x.onerror = () => rej(new Error('Frame gagal dirender.')); x.src = url; });
+
+  async function captureLoop({ seconds, fps, width, maxFrames, label }) {
+    if (!hasActiveEffect()) throw new Error('Belum ada efek aktif. Pilih Glow, Scan, Particles atau Holographic dulu, kalau tidak hasilnya diam.');
+    const card = $('card'), mode = state.selections.mode;
+    const ratio = { story: 16/9, feed: 5/4, card: 4/3 }[mode] || 16/9;
+    const w = width, h = Math.round(width * ratio);
+    const total = clamp(Math.round(seconds * fps), 2, maxFrames);
+    const frames = [];
+    card.classList.add('exporting');
+    try {
+      for (let i = 0; i < total; i++) {
+        setAnimStatus(`${label}: render frame ${i + 1}/${total}…`);
+        poseFx(card, i / total);
+        const im = await loadImg(await elementToPng(card, mode, 1));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const x = c.getContext('2d', { willReadFrequently: true });
+        x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+        x.drawImage(im, 0, 0, w, h);
+        frames.push(c);
+        await nextTick();
+      }
+    } finally { clearFxPose(card); card.classList.remove('exporting'); }
+    return { frames, w, h, total };
+  }
+
   async function exportAnimatedWebM() {
     return runExport(['pngUltraBtn','webpBtn','webmBtn','gifBtn','exportBtn'], async () => {
-      if(!window.MediaRecorder) throw new Error('MediaRecorder tidak tersedia di browser ini.');
-      const {seconds,fps}=animationParams();
-      const card=$('card'); card.classList.add('exporting');
+      if (!window.MediaRecorder) throw new Error('MediaRecorder tidak tersedia di browser ini.');
+      const { seconds, fps } = animationParams();
       try {
-        const base=await elementToPng(card,state.selections.mode);
-        const img=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=base;});
-        const canvas=document.createElement('canvas'); canvas.width=540;canvas.height=Math.round(540*({story:16/9,feed:5/4,card:4/3}[state.selections.mode]||16/9));
-        const ctx=canvas.getContext('2d');
-        const stream=canvas.captureStream(fps);
-        const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'video/webm';
-        const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000}); const chunks=[]; rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-        const done=new Promise((resolve,reject)=>{rec.onstop=()=>resolve(new Blob(chunks,{type:'video/webm'}));rec.onerror=e=>reject(e.error||new Error('Recorder error'));}); rec.start();
-        const startTime=performance.now();
-        while(performance.now()-startTime<seconds*1000){const t=(performance.now()-startTime)/1000,p=t/seconds,dx=Math.sin(p*Math.PI*2)*7,sc=1+Math.sin(p*Math.PI*2)*.012;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();ctx.translate(canvas.width/2+dx,canvas.height/2);ctx.scale(sc,sc);ctx.drawImage(img,-canvas.width/2,-canvas.height/2,canvas.width,canvas.height);ctx.restore();await new Promise(r=>setTimeout(r,1000/fps));}
-        rec.stop(); download(`mlbb-flex-${state.selections.mode}.webm`,await done);
-      } finally { card.classList.remove('exporting'); }
+        const { frames, w, h, total } = await captureLoop({ seconds, fps, width: 432, maxFrames: 72, label: 'WebM' });
+        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(frames[0], 0, 0);
+        const stream = canvas.captureStream(fps);
+        const mime = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x => MediaRecorder.isTypeSupported(x)) || 'video/webm';
+        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5000000 }); const chunks = [];
+        rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+        const done = new Promise((resolve, reject) => { rec.onstop = () => resolve(new Blob(chunks, { type: 'video/webm' })); rec.onerror = e => reject(e.error || new Error('Recorder error')); });
+        rec.start();
+        setAnimStatus('WebM: merekam…');
+        const t0 = performance.now(), ms = seconds * 1000;
+        while (performance.now() - t0 < ms) {
+          const idx = Math.min(total - 1, Math.floor(((performance.now() - t0) / ms) * total));
+          ctx.drawImage(frames[idx], 0, 0);
+          await new Promise(r => setTimeout(r, 1000 / fps));
+        }
+        rec.stop();
+        download(`mlbb-flex-${state.selections.mode}.webm`, await done);
+        setAnimStatus('WebM selesai. File mulai download.');
+      } catch (e) { setAnimStatus(''); throw e; }
     });
   }
-  F.exportAnimatedWebM=exportAnimatedWebM;
+  F.exportAnimatedWebM = exportAnimatedWebM;
 
   // Small dependency-free GIF encoder: quantize each frame to a shared 256-color palette and LZW-compress it.
-  function gifLzw(pixels,minCode=8){let clear=1<<minCode,end=clear+1,next=end+1,size=minCode+1,dict=new Map(),out=[],bits=0,buf=0;const put=c=>{buf|=c<<bits;bits+=size;while(bits>=8){out.push(buf&255);buf>>=8;bits-=8;}};put(clear);let prefix=null;for(const k of pixels){if(prefix===null){prefix=k;continue;}const key=prefix+','+k;if(dict.has(key)){prefix=dict.get(key);continue;}put(prefix);if(next<4096){dict.set(key,next++);if(next===(1<<size)&&size<12)size++;}else{put(clear);dict=new Map();next=end+1;size=minCode+1;}prefix=k;}if(prefix!==null)put(prefix);put(end);if(bits)out.push(buf&255);return out;}
-  function makePalette(frames){const bins=new Map();for(const pix of frames){for(let i=0;i<pix.length;i+=4){const r=pix[i]>>5,g=pix[i+1]>>5,b=pix[i+2]>>5,k=(r<<6)|(g<<3)|b;bins.set(k,(bins.get(k)||0)+1);}}const keys=[...bins.entries()].sort((a,b)=>b[1]-a[1]).slice(0,255).map(x=>x[0]);while(keys.length<255)keys.push(0);const pal=[];for(const k of keys){pal.push(((k>>6)&7)*36,((k>>3)&7)*36,(k&7)*36);}return pal;}
+  function gifLzw(pixels,minCode=8){
+    // Standard GIF LZW. (The previous version bumped the code size one step too late and
+    // produced streams that no decoder could read.)
+    const clear=1<<minCode,end=clear+1;
+    let next=end+1,size=minCode+1,bits=0,buf=0;const dict=new Map(),out=[];
+    const put=c=>{buf|=c<<bits;bits+=size;while(bits>=8){out.push(buf&255);buf>>>=8;bits-=8;}};
+    put(clear);let prefix=pixels[0];
+    for(let i=1;i<pixels.length;i++){
+      const k=pixels[i],key=(prefix<<8)|k,hit=dict.get(key);
+      if(hit!==undefined){prefix=hit;continue;}
+      put(prefix);
+      if(next<4096){dict.set(key,next++);if(next>(1<<size)&&size<12)size++;}
+      else{put(clear);dict.clear();next=end+1;size=minCode+1;}
+      prefix=k;
+    }
+    put(prefix);put(end);if(bits>0)out.push(buf&255);return out;
+  }
+  function makePalette(frames){
+    // Median-cut on a sample of pixels from every frame -> 255 colors (index 255 stays unused).
+    const sample=[]; const step=Math.max(1,Math.floor(frames[0].length/4/12000));
+    for(const pix of frames){for(let i=0;i<pix.length;i+=4*step){sample.push([pix[i],pix[i+1],pix[i+2]]);}}
+    const boxes=[sample];
+    while(boxes.length<255){
+      let bi=-1,bs=0,bc=0;
+      boxes.forEach((bx,i)=>{if(bx.length<2)return;for(let c=0;c<3;c++){let lo=255,hi=0;for(const p of bx){if(p[c]<lo)lo=p[c];if(p[c]>hi)hi=p[c];}const sc=(hi-lo)*Math.sqrt(bx.length);if(sc>bs){bs=sc;bi=i;bc=c;}}});
+      if(bi<0)break;
+      const bx=boxes[bi];bx.sort((a,b)=>a[bc]-b[bc]);const mid=bx.length>>1;
+      boxes.splice(bi,1,bx.slice(0,mid),bx.slice(mid));
+    }
+    const pal=[];
+    for(const bx of boxes){let r=0,g=0,b=0;for(const p of bx){r+=p[0];g+=p[1];b+=p[2];}const n=bx.length||1;pal.push(Math.round(r/n),Math.round(g/n),Math.round(b/n));}
+    while(pal.length<255*3)pal.push(0);
+    return pal;
+  }
   function encodeGif(frames,w,h,delay){const pal=makePalette(frames);const lut=new Uint8Array(32768);for(let r=0;r<32;r++)for(let g=0;g<32;g++)for(let b=0;b<32;b++){let best=0,bd=1e9,rr=r*8+4,gg=g*8+4,bb=b*8+4;for(let j=0;j<255;j++){const dr=rr-pal[j*3],dg=gg-pal[j*3+1],db=bb-pal[j*3+2],d=dr*dr+dg*dg+db*db;if(d<bd){bd=d;best=j;}}lut[(r<<10)|(g<<5)|b]=best;}const idx=frames.map(pix=>{const a=new Uint8Array(pix.length/4);for(let i=0,j=0;i<pix.length;i+=4,j++){a[j]=lut[((pix[i]>>3)<<10)|((pix[i+1]>>3)<<5)|(pix[i+2]>>3)];}return a;});const bytes=[];const push=(...xs)=>bytes.push(...xs);const str=s=>[...s].forEach(c=>push(c.charCodeAt(0)));str('GIF89a');push(w&255,w>>8,h&255,h>>8,0xF7,0,0);for(let i=0;i<256;i++)push(pal[i*3]||0,pal[i*3+1]||0,pal[i*3+2]||0);push(0x21,0xFF,11);str('NETSCAPE2.0');push(3,1,0,0,0);for(let f=0;f<idx.length;f++){push(0x21,0xF9,4,0,delay&255,(delay>>8)&255,0,0);push(0x2C,0,0,0,0,w&255,w>>8,h&255,h>>8,0);const data=gifLzw(idx[f]);push(8);for(let i=0;i<data.length;i+=255){const n=Math.min(255,data.length-i);push(n,...data.slice(i,i+n));}push(0);}push(0x3B);return new Blob([new Uint8Array(bytes)],{type:'image/gif'});}
   F.exportAnimatedGIF=async()=>runExport(['pngUltraBtn','webpBtn','webmBtn','gifBtn','exportBtn'], async()=>{
-    const {seconds,fps}=animationParams();
-    const w=240,h=Math.round(w*({story:16/9,feed:5/4,card:4/3}[state.selections.mode]||16/9));
-    const card=$('card'); card.classList.add('exporting');
+    const { seconds, fps } = animationParams();
     try {
-      const base=await elementToPng(card,state.selections.mode);
-      const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=base;});
-      const frames=[]; const total=Math.max(1,Math.round(seconds*fps));
-      for(let i=0;i<total;i++){const p=i/total,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.translate(w/2+Math.sin(p*Math.PI*2)*3,h/2);x.scale(1+Math.sin(p*Math.PI*2)*.012,1+Math.sin(p*Math.PI*2)*.012);x.drawImage(im,-w/2,-h/2,w,h);frames.push(x.getImageData(0,0,w,h).data);}
-      download(`mlbb-flex-${state.selections.mode}.gif`,encodeGif(frames,w,h,Math.max(2,Math.min(100,Math.round(100/fps)))));
-    } finally { card.classList.remove('exporting'); }
+      const { frames, w, h, total } = await captureLoop({ seconds, fps: Math.min(fps, 15), width: 360, maxFrames: 96, label: 'GIF' });
+      setAnimStatus('GIF: menyusun warna & kompres…'); await nextTick();
+      const data = frames.map(c => c.getContext('2d').getImageData(0, 0, w, h).data);
+      const delay = Math.max(2, Math.round(seconds * 100 / total));
+      download(`mlbb-flex-${state.selections.mode}.gif`, encodeGif(data, w, h, delay));
+      setAnimStatus(`GIF selesai: ${total} frame, loop ${seconds} detik.`);
+    } catch (e) { setAnimStatus(''); throw e; }
   });
 
   function applyShareHash(){const h=location.hash.replace(/^#flex=/,'');if(!h)return;try{const p=JSON.parse(decodeURIComponent(escape(atob(h))));F.applyConfig(p);}catch(e){console.warn('Invalid share config',e);}}

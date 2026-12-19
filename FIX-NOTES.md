@@ -38,3 +38,18 @@ No package dependencies were added.
 - Export WebM/GIF only wobble a static PNG snapshot (sin() translate/scale); they do not record the real effects. Use the HTML + MP4 route for real motion.
 - Live tilt ignores `prefers-reduced-motion` (CSS animations stop, JS tilt does not); `pointerleave` does not reset `--cursor-x/y`.
 - Width media queries re-flow the card in the live app, so the preview differs between desktop and phone windows.
+
+# v4.2 - UI/UX audit fixes
+
+- **Engine**: removed the Card Rarity and Flex Score cards (panel + the overlay on the card + `getFlexScore`/`cardRarity` + config fields). Skin DNA stays.
+- **Rarity**: the live catalog only ships `Basic`/`Rare` placeholders, so the dropdown showed wrong tiers. Now defaults to "Tanpa label" (chip hidden) unless the skin has a real tier; the Rarity Color picker auto-follows the chosen tier (it was silently overridden by the engine before); the tier is a bordered chip on the card.
+- **Region flag**: emoji flags (blank "ID/US" letters on Windows) replaced by 38 local SVGs in `assets/flags/` (flag-icons, MIT). Select labels are plain text.
+- **Glow (real bug)**: in Glow mode the root card also gets class `effect-glow`, so the glow-layer CSS (opacity, blend, position:absolute) was applied to the whole card. Selectors are now scoped to the child layer. The diagonal beam is a real element (`.glow-beam`), so it is exported. "None" is now really off (was 12% glow), added Intensity slider, Holographic moved next to Effects and now actually animates, particles are 3 drifting layers.
+- **GIF (real bug)**: the bundled GIF encoder wrote streams no decoder could read (LZW code-size bump one step late). Rewritten and covered by a decoder round-trip test. Palette is median-cut instead of a 3-bit histogram. GIF and WebM now capture the real effect frames (loop is seamless), not a wobbling still. Refuses to export when no effect is active.
+- Sidebar tabs: 5 tabs no longer clip "Engine". Preview is sticky on desktop so it stays visible while scrolling long panels.
+- Service worker cache bumped to v4-3.
+
+## Still open (found in audit, not changed)
+- "MAIN HERO" label overlaps the "No. 1 <hero>" line under the artwork.
+- On phones the preview sits below the whole control panel.
+- Live tilt ignores `prefers-reduced-motion`.

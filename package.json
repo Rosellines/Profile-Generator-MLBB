@@ -1,6 +1,6 @@
 {
   "name": "mlbb-flex-profile-studio",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "private": true,
   "description": "MLBB Flex Profile Studio with local-first data architecture.",
   "scripts": {

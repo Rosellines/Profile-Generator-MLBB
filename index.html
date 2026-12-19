@@ -122,7 +122,7 @@
               <select id="skin"></select>
             </div>
             <div>
-              <label for="rarity">Rarity</label>
+              <label for="rarity">Skin Rarity</label>
               <select id="rarity"></select>
             </div>
           </div>
@@ -198,12 +198,21 @@
           </div>
 
           <label>Effects</label>
-          <div class="effect-row">
-            <button data-effect="none" class="active">None</button>
-            <button data-effect="glow">Glow</button>
-            <button data-effect="scan">Scan</button>
-            <button data-effect="particles">Particles</button>
+          <div class="effect-row" role="group" aria-label="Efek kartu">
+            <button type="button" data-effect="none" class="active" aria-pressed="true">Off</button>
+            <button type="button" data-effect="glow" aria-pressed="false">Glow</button>
+            <button type="button" data-effect="scan" aria-pressed="false">Scan</button>
+            <button type="button" data-effect="particles" aria-pressed="false">Particles</button>
           </div>
+          <div class="fx-control">
+            <label for="fxIntensity">Intensity <output id="fxIntensityOut">100%</output></label>
+            <input id="fxIntensity" type="range" min="20" max="160" step="5" value="100">
+          </div>
+          <div class="two-col fx-holo">
+            <button id="holoBtn" class="ghost" type="button">✨ Holographic OFF</button>
+            <select id="holoStrength" aria-label="Kekuatan holographic"><option value="soft">Soft Holo</option><option value="strong">Strong Holo</option></select>
+          </div>
+          <p class="fx-hint">Efek ikut ter-export ke GIF/WebM dan HTML. PNG/WebP menangkap satu frame.</p>
         </section>
 
         <section id="layout" class="tabpage">
@@ -248,25 +257,22 @@
         </section>
 
         <section id="engine" class="tabpage">
-          <div class="section-title"><span>Engine Lab</span><small>DNA, accent, rarity, aura, smart layout, flex score & export.</small></div>
-          <div class="engine-score"><strong id="flexScoreOut">0</strong><span>FLEX SCORE / 100</span></div>
-          <div class="engine-grid">
-            <div class="engine-card"><small>CARD RARITY</small><b id="cardRarityPanel">STANDARD</b></div>
+          <div class="section-title"><span>Engine Lab</span><small>Skin DNA, accent, smart layout, font & export.</small></div>
+          <div class="engine-grid engine-grid-single">
             <div class="engine-card"><small>SKIN DNA</small><b id="skinDnaOut">---</b></div>
           </div>
           <p id="skinTraitsOut" class="engine-traits">—</p>
           <div class="two-col"><button id="autoColorBtn" class="ghost">🎨 Auto Skin Color</button><button id="autoAccentBtn" class="ghost">🧬 Dynamic Accent</button></div>
-          <div class="two-col"><button id="smartLayoutBtn" class="ghost">🧠 Smart Layout</button><button id="holoBtn" class="ghost">✨ Holographic OFF</button></div>
+          <button id="smartLayoutBtn" class="full ghost">🧠 Smart Layout</button>
           <div class="two-col"><select id="fontMode"><option value="serif">Luxury Serif</option><option value="modern">Modern Sans</option><option value="mono">Tech Mono</option></select><input id="fontScale" type="range" min="80" max="125" value="100" aria-label="Font scale"></div>
-          <div class="two-col"><select id="holoStrength"><option value="soft">Soft Holo</option><option value="strong">Strong Holo</option></select><label class="toggle-inline"><input id="transparentExport" type="checkbox"> Transparent PNG</label></div>
-          <label>Animated Export</label>
+          <label class="toggle-inline"><input id="transparentExport" type="checkbox"> Transparent PNG</label>
+          <label>Animated Export <small class="label-note">efek asli, loop mulus</small></label>
           <div class="two-col"><button id="pngUltraBtn" class="primary">PNG Ultra 2×</button><button id="webpBtn" class="ghost">Export WebP</button></div>
-          <button id="webmBtn" class="full ghost">Export WebM</button>
-          <button id="gifBtn" class="full ghost">Export GIF</button>
-          <div class="two-col"><input id="animDuration" type="number" min="1" max="8" value="4" aria-label="Duration seconds"><input id="animFps" type="number" min="8" max="30" value="20" aria-label="FPS"></div>
+          <div class="two-col"><button id="gifBtn" class="ghost">Export GIF</button><button id="webmBtn" class="ghost">Export WebM</button></div>
+          <div class="two-col"><label class="mini-field">Durasi (detik)<input id="animDuration" type="number" min="1" max="8" value="3"></label><label class="mini-field">FPS<input id="animFps" type="number" min="6" max="30" value="12"></label></div>
           <label>Share Profile</label>
           <div class="two-col"><button id="shareBtn" class="ghost">Copy Share Link</button><button id="qrBtn" class="ghost">Generate QR</button></div>
-          <p id="shareStatus" class="engine-status">Share link belum dibuat.</p><p id="qrStatus" class="engine-status"></p><img id="qrImage" class="qr-image hidden" alt="Profile QR">
+          <p id="animStatus" class="engine-status" role="status" aria-live="polite"></p><p id="shareStatus" class="engine-status">Share link belum dibuat.</p><p id="qrStatus" class="engine-status"></p><img id="qrImage" class="qr-image hidden" alt="Profile QR">
           <label>Preset Marketplace</label>
           <div class="two-col"><button id="savePresetBtn" class="ghost">Save Preset</button><button id="exportPresetBtn" class="ghost">Export JSON</button></div>
           <label class="file-button">Import Preset JSON<input id="importPresetInput" type="file" accept="application/json,.json"></label>
@@ -346,11 +352,9 @@
             <div class="card-noise"></div>
             <div class="holo-overlay" aria-hidden="true"></div>
             <div id="backgroundLayer" class="background-layer"></div>
-            <div id="effectGlow" class="effect-glow"></div>
+            <div id="effectGlow" class="effect-glow"><i class="glow-beam"></i></div>
             <div id="particlesLayer" class="particles-layer"></div>
             <div id="scanLayer" class="scan-layer"></div>
-
-            <div class="engine-overlay"><span id="cardRarityOut">STANDARD</span><b id="flexScoreStage">FLEX 0</b></div>
 
             <div class="top-rank-panel">
               <img id="rankIconOut" class="top-rank-icon" decoding="async" alt="Rank icon">
