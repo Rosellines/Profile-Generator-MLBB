@@ -23,6 +23,7 @@
         <button id="refreshApiBtn" class="ghost">Refresh API</button>
         <button id="randomBtn" class="ghost">Randomize</button>
         <button id="copyBtn" class="ghost">Copy Config</button>
+        <button id="htmlBtn" class="ghost" title="Buat kode HTML standalone dengan efek yang sama seperti preview">Generate HTML</button>
         <button id="exportBtn" class="primary">Export PNG</button>
       </div>
     </header>
@@ -461,6 +462,21 @@
   </div>
 
 
+  <div id="htmlModal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="htmlModalTitle">
+    <div class="modal-panel html-panel" tabindex="-1">
+      <p class="eyebrow">STANDALONE HTML</p>
+      <h2 id="htmlModalTitle">Generate to HTML</h2>
+      <p id="htmlStatus" class="engine-status" role="status" aria-live="polite">—</p>
+      <textarea id="htmlCode" class="html-code" readonly spellcheck="false" aria-label="Kode HTML hasil generate"></textarea>
+      <div class="two-col html-actions">
+        <button id="htmlCopy" class="ghost" disabled>Copy Code</button>
+        <button id="htmlDownload" class="primary" disabled>Download .html</button>
+      </div>
+      <small class="crop-help">Untuk MP4: jalankan <code>node scripts/render-mp4.mjs file.html</code> (lihat README).</small>
+      <button id="htmlClose" class="full ghost">Close</button>
+    </div>
+  </div>
+
   <div id="cropModal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cropTitle">
     <div class="modal-panel crop-panel" tabindex="-1">
       <p class="eyebrow">IMAGE CROP</p>
@@ -486,5 +502,6 @@
   <script src="catalog-local.js"></script>
   <script src="script.js"></script>
   <script src="feature-engine.js"></script>
+  <script src="html-generator.js"></script>
 </body>
 </html>

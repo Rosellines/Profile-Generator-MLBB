@@ -915,3 +915,8 @@ button[aria-busy="true"]::after{
   }
   .profile-card .effect-glow::after{opacity:0}
 }
+
+/* Generate HTML dialog */
+.html-panel{width:min(760px,94vw)}
+.html-code{width:100%;height:min(46vh,360px);margin:10px 0 14px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#060c16;color:#cfe0ff;font:12px/1.45 Consolas,monospace;white-space:pre;overflow:auto;resize:vertical}
+.html-actions{margin-bottom:10px}

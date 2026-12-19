@@ -18,6 +18,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "catalog-local.js",
   "hero-skin-catalog.js",
   "feature-engine.js",
+  "html-generator.js",
   "manifest.json",
   "skins-live.json",
   "sw.js"

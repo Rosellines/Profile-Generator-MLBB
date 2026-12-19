@@ -25,3 +25,16 @@ No package dependencies were added.
 - CSP (vercel.json + server.mjs) allows `https://wsrv.nl`; service worker cache bumped and also caches resized art.
 - index.html: description/theme-color meta, preconnect hints, explicit width/height + lazy/async decoding on images (less layout shift).
 - Added `.gitignore`.
+
+# v4.1 - Generate HTML + MP4 renderer
+
+- New `html-generator.js` (button "Generate HTML") and `scripts/render-mp4.mjs`.
+- Verified in headless Chromium: transform and 6 running animations are identical to the live card at the same time; flat-card pixel comparison after 1px alignment: 1.5% pixels differ (WebP re-encode of the splash art). Hover math checked (pointer at 85%/20% -> tilt 5.6deg/4.8deg).
+- Embedded images >~300 KB are re-encoded to WebP (max 1280px) and repeated backgrounds are stored once (CSS variable): 10.5 MB -> ~560 KB.
+
+## Known issues found in the audit (not changed)
+- `.rank-label` has `text-shadow:0 0 12px currentColor,0 0 px currentColor` (invalid `0 0 px`), so the whole declaration is dropped.
+- `.holo-overlay` uses `translateX(var(--anim-shift))` but no code ever sets `--anim-shift`; the holographic layer is static. `.holo-on::before{opacity:.18}` is overridden by the sweep animation (dead rule).
+- Export WebM/GIF only wobble a static PNG snapshot (sin() translate/scale); they do not record the real effects. Use the HTML + MP4 route for real motion.
+- Live tilt ignores `prefers-reduced-motion` (CSS animations stop, JS tilt does not); `pointerleave` does not reset `--cursor-x/y`.
+- Width media queries re-flow the card in the live app, so the preview differs between desktop and phone windows.
